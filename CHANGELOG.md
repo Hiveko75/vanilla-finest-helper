@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (not released yet)
+## 1.0.1
 
 - **Second language from the keyboard:** on an instance's first start (with Language Reload) the second
   language is the language of the computer's keyboard: the first layout that is not English, read from
