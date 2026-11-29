@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not released yet)
+## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never
 published) also held the fixes for the packs' mods; those moved to Vanilla Finest Fixes.
