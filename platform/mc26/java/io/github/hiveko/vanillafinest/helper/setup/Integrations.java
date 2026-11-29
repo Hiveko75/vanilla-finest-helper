@@ -102,16 +102,34 @@ final class Integrations {
 
     /** The game's language code for the computer's language ("hu_hu"), or null when the game has none. */
     static String systemLanguage() {
-        Locale locale = Locale.getDefault();
+        return gameLanguage(Locale.getDefault());
+    }
+
+    /**
+     * The game's language code for the first keyboard layout of the computer that is not English ("hu_hu"
+     * for a Hungarian keyboard next to an English one), or null: only English layouts, layouts the game has
+     * no language for, or the layouts could not be read.
+     */
+    static String keyboardLanguage() {
+        for (Locale layout : KeyboardLayouts.locales()) {
+            String code = gameLanguage(layout);
+            if (code != null && !code.startsWith("en_")) return code;
+        }
+        return null;
+    }
+
+    /** The game's language code for a locale: the same country, else "hu_hu"-style, else the first of the language. */
+    private static String gameLanguage(Locale locale) {
         String lang = locale.getLanguage().toLowerCase(Locale.ROOT);
         if (lang.isEmpty()) return null;
+        if (lang.equals("iw")) lang = "he";
+        if (lang.equals("in")) lang = "id";
         LanguageManager manager = Minecraft.getInstance().getLanguageManager();
         String exact = lang + "_" + locale.getCountry().toLowerCase(Locale.ROOT);
         if (manager.getLanguage(exact) != null) return exact;
-        for (String code : manager.getLanguages().keySet()) {
-            if (code.startsWith(lang + "_")) return code;
-        }
-        return null;
+        if (manager.getLanguage(lang + "_" + lang) != null) return lang + "_" + lang;
+        String prefix = lang + "_";
+        return manager.getLanguages().keySet().stream().filter(c -> c.startsWith(prefix)).sorted().findFirst().orElse(null);
     }
 
     // ---------------------------------------------------------------- key bindings

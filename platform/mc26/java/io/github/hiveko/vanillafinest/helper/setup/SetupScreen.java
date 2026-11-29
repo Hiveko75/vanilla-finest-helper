@@ -264,32 +264,40 @@ public class SetupScreen extends Screen {
     // ---------------------------------------------------------------- 1. Welcome
 
     private void buildWelcome() {
-        List<String[]> links = new ArrayList<>();
+        // the modpack's links: a line of text links at the end of the welcome text
+        List<String> links = new ArrayList<>();
         for (JsonElement e : SetupTexts.array("welcome.links")) {
             if (!e.isJsonObject()) continue;
             JsonObject o = e.getAsJsonObject();
-            if (o.has("label") && o.has("url")) links.add(new String[]{o.get("label").getAsString(), o.get("url").getAsString()});
-        }
-        int linksH = links.isEmpty() ? 0 : 26;
-        welcome = new Markdown(font, SetupTexts.welcome());
-        welcome.setArea(cx, cy, cw, Math.max(30, ch - linksH));
-        contentNeeded = ch;
-        if (!links.isEmpty()) {
-            int n = Math.min(4, links.size());
-            int w = (cw - (n - 1) * 6) / n;
-            for (int i = 0; i < n; i++) {
-                String[] l = links.get(i);
-                URI uri;
-                try {
-                    uri = URI.create(l[1]);
-                } catch (IllegalArgumentException e) {
-                    continue;
-                }
-                URI target = uri;
-                button(Component.literal(l[0]), cx + i * (w + 6), cy + ch - 20, w,
-                        b -> ConfirmLinkScreen.confirmLinkNow(this, target));
+            if (!o.has("label") || !o.has("url")) continue;
+            String label = o.get("label").getAsString().replace("[", "").replace("]", "");
+            String url = o.get("url").getAsString();
+            try {
+                URI.create(url);
+            } catch (IllegalArgumentException ex) {
+                continue;
             }
+            links.add("[" + label + "](" + url + ")");
         }
+        String text = SetupTexts.welcome();
+        if (!links.isEmpty()) text = text.stripTrailing() + "\n\n" + String.join("  ·  ", links);
+
+        // the languages, under the text
+        List<String> langs = Integrations.languages();
+        shownLanguages = langs;
+        int buttonW = Math.min(110, cw / 3);
+        List<FormattedCharSequence> hint = wrap(languagesText(langs), cw - buttonW - 8);
+        int stripH = Math.max(20, linesHeight(hint));
+        int stripY = cy + ch - stripH;
+
+        welcome = new Markdown(font, text);
+        welcome.setArea(cx, cy, cw, Math.max(30, ch - stripH - 6));
+        contentNeeded = ch;
+
+        Button languages = button(text("settings.languages"), cx, stripY + (stripH - 20) / 2, buttonW,
+                btn -> Compat.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
+        languages.setTooltip(Tooltip.create(text("settings.languages.tooltip")));
+        paintLines(hint, cx + buttonW + 8, stripY + (stripH - linesHeight(hint)) / 2, HINT);
     }
 
     // ---------------------------------------------------------------- 2. Settings
@@ -298,20 +306,11 @@ public class SetupScreen extends Screen {
         int innerX = cx + 7, innerW = cw - 14;
         int colW = (innerW - 8) / 2;
 
-        // Language & Controls
-        List<String> langs = Integrations.languages();
-        shownLanguages = langs;
-        String hint1 = languagesText(langs);
-        String added = HelperSettings.get("setup.language.added", "");
-        if (!added.isEmpty() && langs.contains(added)) {
-            hint1 += " " + SetupTexts.format("settings.languages.added", Integrations.languageName(added, false));
-        }
-        List<FormattedCharSequence> hintLines1 = wrap(hint1, innerW);
-
         String hint2 = SetupTexts.format("settings.graphics.hint");
         List<FormattedCharSequence> hintLines2 = wrap(hint2, innerW);
 
-        int[] a = {9, 20, linesHeight(hintLines1), 20};
+        // Sound & Controls: master volume, mouse sensitivity, key bindings
+        int[] a = {9, 20, 20};
         int[] b = {9, 20, 20, linesHeight(hintLines2)};
         int needA = needed(a, 3) + 10, needB = needed(b, 3) + 10;
         int boxH = Math.max(Math.max(needA, needB), (ch - 6) / 2);
@@ -322,20 +321,18 @@ public class SetupScreen extends Screen {
         paintBox(cx, ya, cw, boxH);
         int[] pa = spread(ya + 5, boxH - 10, a, 3);
         paintLines(List.of(text("settings.section.controls").getVisualOrderText()), innerX, pa[0], YELLOW);
-        Button languages = button(text("settings.languages"), innerX, pa[1], colW,
-                btn -> Compat.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
-        languages.setTooltip(Tooltip.create(text("settings.languages.tooltip")));
+        add(minecraft.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER)
+                .createButton(minecraft.options, innerX, pa[1], colW));
         add(new SensitivitySlider(innerX + colW + 8, pa[1], colW));
-        paintLines(hintLines1, innerX, pa[2], HINT);
         String keyProfile = Integrations.keyProfile();
         Component keysLabel = keyProfile != null
                 ? Component.literal(SetupTexts.format("settings.keybinds", keyProfile))
                 : text("settings.keybinds.plain");
         boolean keycaps = Integrations.keycaps();
-        button(keysLabel, innerX, pa[3], keycaps ? colW : innerW,
+        button(keysLabel, innerX, pa[2], keycaps ? colW : innerW,
                 btn -> Compat.setScreen(new KeyBindsScreen(this, minecraft.options)));
         if (keycaps) {
-            button(text("settings.keymap"), innerX + colW + 8, pa[3], colW, btn -> Integrations.openKeycaps(this))
+            button(text("settings.keymap"), innerX + colW + 8, pa[2], colW, btn -> Integrations.openKeycaps(this))
                     .setTooltip(Tooltip.create(text("settings.keymap.tooltip")));
         }
 
@@ -369,32 +366,31 @@ public class SetupScreen extends Screen {
     }
 
     /**
-     * The chosen languages under the Languages button: the menu language, and (with Language Reload) the
-     * others that inventory search also uses, with "stone" in each of them as the example, read from that
-     * language's own file ("Stein" for German).
+     * The chosen languages next to the Languages button: the menu language and, with Language Reload, the
+     * others (inventory search uses them too), with how to switch the menus to one of them. When the second
+     * language was added on the first start, it says why (the computer's keyboard or language).
      */
     private String languagesText(List<String> langs) {
         String main = Integrations.languageName(langs.get(0), true);
-        if (!Integrations.loaded("languagereload")) return SetupTexts.format("settings.languages.single", main);
-        if (langs.size() == 1) return SetupTexts.format("settings.languages.one", main);
+        if (!Integrations.loaded("languagereload")) return SetupTexts.format("welcome.languages.single", main);
+        if (langs.size() == 1) return SetupTexts.format("welcome.languages.one", main);
         List<String> extra = new ArrayList<>();
         for (int i = 1; i < langs.size(); i++) extra.add(Integrations.languageName(langs.get(i), false));
-        List<String> words = new ArrayList<>();
-        for (String code : langs) {
-            String w = Integrations.translationIn(code, "block.minecraft.stone");
-            if (w != null && !w.isBlank()) {
-                String quoted = SetupTexts.format("settings.languages.word", w);
-                if (!words.contains(quoted)) words.add(quoted);
-            }
+        String text = SetupTexts.format("welcome.languages.more", main, String.join(", ", extra));
+        String added = HelperSettings.get("setup.language.added", "");
+        if (!added.isEmpty() && langs.indexOf(added) > 0) {
+            String why = "keyboard".equals(HelperSettings.get("setup.language.source", "system"))
+                    ? "welcome.languages.added.keyboard" : "welcome.languages.added.system";
+            text = SetupTexts.format(why, Integrations.languageName(added, false)) + " " + text;
         }
-        return SetupTexts.format("settings.languages.more", main, String.join(", ", extra), String.join(", ", words));
+        return text;
     }
 
     /** Back from the language screen: the languages may change a moment later, so the step is redrawn then. */
     @Override
     public void tick() {
         super.tick();
-        if (step == 1 && shownLanguages != null && !shownLanguages.equals(Integrations.languages())) rebuildWidgets();
+        if (step == 0 && shownLanguages != null && !shownLanguages.equals(Integrations.languages())) rebuildWidgets();
     }
 
     /**

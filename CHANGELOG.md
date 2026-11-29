@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1 (not released yet)
+
+- **Second language from the keyboard:** on an instance's first start (with Language Reload) the second
+  language is the language of the computer's keyboard: the first layout that is not English, read from
+  Windows' layout list, macOS's input sources or the Linux XKB layout. Without one it is the computer's own
+  language, as before. Menus stay in the first language (English in the packs).
+- **Welcome page:** the pack's links are a line of text links at the end of the welcome text (they were
+  buttons under it). The **Languages…** button is at the bottom of this page now, with the chosen languages
+  next to it and how to switch the menus: move a language to the top of the list. When a language was added
+  on the first start, it says why (keyboard or computer language).
+- **Settings page:** a **Master Volume** slider (Minecraft's own) in place of the Languages button; the
+  section is "Sound & Controls".
+
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never

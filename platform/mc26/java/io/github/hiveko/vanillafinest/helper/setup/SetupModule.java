@@ -92,22 +92,31 @@ public class SetupModule implements ClientModInitializer {
     }
 
     /**
-     * First start, with Language Reload: the computer's language (when it is not English and the game has it)
-     * is added as a second language, so item search works in it too. Menus stay in the first language.
+     * First start, with Language Reload: the language of the computer's keyboard (the first layout that is
+     * not English; without one, the computer's own language) is added as a second language when the game has
+     * it, so item search works in it too. Menus stay in the first language (English in the packs); the Welcome
+     * page says how to switch them.
      */
     private static void addSystemLanguageOnce() {
         if (HelperSettings.has(LANGUAGE_CHECKED_KEY)) return;
         HelperSettings.set(LANGUAGE_CHECKED_KEY, "true");
         if (!Integrations.loaded("languagereload")) return;
-        String system = Integrations.systemLanguage();
-        if (system == null || system.startsWith("en_")) return;
+        String source = "keyboard";
+        String second = Integrations.keyboardLanguage();
+        if (second == null) {
+            source = "system";
+            second = Integrations.systemLanguage();
+        }
+        if (second == null || second.startsWith("en_")) return;
         List<String> langs = Integrations.languages();
-        if (langs.contains(system)) return;
+        if (langs.contains(second)) return;
         List<String> extra = new ArrayList<>(langs.subList(1, langs.size()));
-        extra.add(0, system);
+        extra.add(0, second);
         if (Integrations.setLanguages(langs.get(0), extra)) {
-            HelperSettings.set("setup.language.added", system);
-            LOGGER.info("Setup screen: {} added as a second language (the computer's language)", system);
+            HelperSettings.set("setup.language.added", second);
+            HelperSettings.set("setup.language.source", source);
+            LOGGER.info("Setup screen: {} added as a second language (the computer's {})", second,
+                    source.equals("keyboard") ? "keyboard layout" : "language");
         }
     }
 
