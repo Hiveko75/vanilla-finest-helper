@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.4
 
 - **Home Folders page:** "Good to know" is a bulleted list, like the news box on the welcome page. The folder
   path under the preset buttons is gone (each folder's path is shown in its row below).
