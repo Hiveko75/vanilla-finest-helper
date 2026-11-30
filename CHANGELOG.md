@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Settings icon and Flashback:** while Flashback is recording, its pause button stands beside the pause
+  menu at the height of the icon row. The helper took it for part of that row when it put its own icon in
+  and centred the row, which pushed the row to the left and moved Flashback's button. Only buttons standing
+  side by side with the row count as the row now.
+
 ## 1.0.1
 
 - **Second language from the keyboard:** on an instance's first start (with Language Reload) the second

@@ -142,7 +142,29 @@ public class SetupModule implements ClientModInitializer {
      * accessibility; pause screen: feedback, bugs, friends, reporting) and before the icons other mods
      * added; the row is then centred again. When the row also holds normal buttons (older layouts, where
      * Accessibility sits next to Quit Game), the icon only goes after the last icon and nothing is moved.
+     * Buttons at the same height that stand apart from the row (Flashback's recording buttons beside the
+     * pause menu) are not part of it and stay where they are.
      */
+    /** The largest gap, in pixels, between two buttons that still belong to one row. */
+    private static final int ROW_GAP = 8;
+
+    /**
+     * The buttons standing side by side with the anchor at its height: from the anchor outwards in both
+     * directions, as long as the next button is at most {@value #ROW_GAP} pixels away. A button further
+     * off at the same height belongs to something else.
+     */
+    private static List<AbstractWidget> iconRow(List<AbstractWidget> widgets, AbstractWidget anchor) {
+        List<AbstractWidget> level = new ArrayList<>();
+        for (AbstractWidget w : widgets) if (w.getY() == anchor.getY() && w.getHeight() == 20) level.add(w);
+        level.sort(java.util.Comparator.comparingInt(AbstractWidget::getX));
+        int at = level.indexOf(anchor);
+        if (at < 0) return level;
+        int from = at, to = at;
+        while (from > 0 && level.get(from).getX() - level.get(from - 1).getRight() <= ROW_GAP) from--;
+        while (to < level.size() - 1 && level.get(to + 1).getX() - level.get(to).getRight() <= ROW_GAP) to++;
+        return new ArrayList<>(level.subList(from, to + 1));
+    }
+
     private static void addIcon(Screen screen) {
         try {
             SetupTexts.reload();
@@ -163,8 +185,7 @@ public class SetupModule implements ClientModInitializer {
                 return;
             }
             int rowY = anchor.getY();
-            List<AbstractWidget> row = new ArrayList<>();
-            for (AbstractWidget w : widgets) if (w.getY() == rowY && w.getHeight() == 20) row.add(w);
+            List<AbstractWidget> row = iconRow(widgets, anchor);
             boolean iconsOnly = row.stream().allMatch(w -> w.getWidth() == 20);
             int ax = anchor.getX();
             if (!iconsOnly) {
