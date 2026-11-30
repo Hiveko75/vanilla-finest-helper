@@ -82,8 +82,16 @@ public final class KeyNames {
         Component base = mapping.isUnbound() ? null : mapping.getTranslatedKeyMessage();
         if (FabricLoader.getInstance().isModLoaded("multi-key-bindings")) {
             if (base != null) {
-                Component withModifiers = Mkb.withModifiers(id, base);
-                names.add((withModifiers != null ? withModifiers : base).getString());
+                // the bound key itself plus Multi Key Bindings' modifiers, short ("Ctrl + F12"): its own display
+                // name already carries the modifiers ("Left Control + F12"), so adding them again doubled them
+                List<String> modifiers = Mkb.modifiers(id);
+                if (modifiers != null) {
+                    List<String> parts = new ArrayList<>(modifiers);
+                    parts.add(InputConstants.getKey(mapping.saveString()).getDisplayName().getString());
+                    names.add(String.join(" + ", parts));
+                } else {
+                    names.add(base.getString());
+                }
             }
             names.addAll(Mkb.extraKeys(id));
         } else if (base != null) {
@@ -94,15 +102,28 @@ public final class KeyNames {
 
     /** Multi Key Bindings 1.4.1, by reflection (it stays optional). */
     private static final class Mkb {
-        private static Method getDisplayName, getKeyBindings, isUnbound, getKey;
+        private static Method getKeyBindings, isUnbound, getKey, getAllModifiers;
 
-        static Component withModifiers(String action, Component base) {
+        /**
+         * The modifiers Multi Key Bindings holds down for this key binding, as short names ("Ctrl", "Alt",
+         * "Shift"; another key by its name), in its order; an empty list for none, null when they can't be read.
+         */
+        static List<String> modifiers(String action) {
             try {
-                if (getDisplayName == null) {
-                    getDisplayName = Class.forName("us.kenny.ModifierManager").getMethod("getDisplayName", String.class, Component.class);
+                if (getAllModifiers == null) {
+                    getAllModifiers = Class.forName("us.kenny.ModifierManager").getMethod("getAllModifiers");
                 }
-                Object result = getDisplayName.invoke(null, action, base);
-                return result instanceof Component c ? c : null;
+                Object all = getAllModifiers.invoke(null);
+                List<String> out = new ArrayList<>();
+                if (!(all instanceof java.util.Map<?, ?> map) || !(map.get(action) instanceof Collection<?> keys)) return out;
+                for (Object k : keys) {
+                    if (!(k instanceof InputConstants.Key key)) continue;
+                    String name = key.getName();
+                    String shortName = name.endsWith(".control") ? "Ctrl" : name.endsWith(".alt") ? "Alt"
+                            : name.endsWith(".shift") ? "Shift" : key.getDisplayName().getString();
+                    if (!out.contains(shortName)) out.add(shortName);
+                }
+                return out;
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 return null;
             }

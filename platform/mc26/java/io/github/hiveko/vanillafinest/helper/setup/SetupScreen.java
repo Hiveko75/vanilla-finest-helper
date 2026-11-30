@@ -882,6 +882,8 @@ public class SetupScreen extends Screen {
         // step content
         if (step == 0 && welcome != null) {
             welcome.extract(g, mouseX, mouseY);
+            // the text next to the Languages button (the only painted part of the welcome page; it doesn't scroll)
+            for (Consumer<GuiGraphicsExtractor> p : paints) p.accept(g);
         } else {
             g.enableScissor(px + 1, cy, px + pw - 1, cy + ch);
             for (Consumer<GuiGraphicsExtractor> p : paints) p.accept(g);

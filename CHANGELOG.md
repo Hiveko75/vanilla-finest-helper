@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Welcome page:** the text next to the Languages button (the menu language and the languages inventory search
+  uses) shows again; the page drew only the welcome text.
+- **Key names in the setup texts** with Multi Key Bindings: a combination is written once and short ("Ctrl + F12";
+  it showed "Left Control + Left Control + F12").
+
 ## 1.0.2
 
 - **Setup screen:** page names in yellow bold ("Welcome to Vanilla Finest!", "Basic Settings", "Home
