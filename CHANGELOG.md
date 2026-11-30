@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.3
 
 - **Welcome page:** the text next to the Languages button (the menu language and the languages inventory search
   uses) shows again; the page drew only the welcome text.
