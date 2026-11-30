@@ -7,26 +7,24 @@ import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
 
 /**
- * Stretches the row of square icon buttons on the title and pause screens between the left and right edges
- * of the menu's buttons, instead of leaving it centred with Minecraft's 4-pixel gaps.
+ * Lays out the row of square icon buttons on the title and pause screens to fit the menu's buttons.
  *
- * <p>The edges come from the nearest row of two half-width buttons (title screen: Options and Quit Game;
- * pause screen: Options and World Options, or Advancements and Statistics).
+ * <p>The menu's shape comes from the nearest row of two half-width buttons (title screen: Options and Quit
+ * Game; pause screen: Options and World Options, or Advancements and Statistics).
  *
  * <ul>
- * <li>An even number of icons: the left half of the icons spans the left half-width button and the right
- * half the right one, so the gap in the middle of the row is the gap between those two buttons.</li>
- * <li>An odd number: the icons span the whole width.</li>
- * <li>Where the space does not divide evenly, all gaps are equal except the one in the middle (an odd
- * number of gaps) or the two around the middle (an even number), which take what is left over.</li>
- * <li>Icons are never pushed closer than {@value #MIN_GAP} pixels. When they do not fit between the edges
- * like that, the row is laid out as Minecraft does: {@value #NORMAL_GAP}-pixel gaps, centred, sticking out
- * on both sides.</li>
+ * <li>Exactly {@value #FULL_ROW} icons: the row is stretched between the menu's left and right edges. The
+ * left four span the left half-width button and the right four the right one, so the gap in the middle of
+ * the row is the gap between those two buttons.</li>
+ * <li>Any other number: the row is centred, and every gap is the gap between the two half-width buttons
+ * (4 pixels on the title screen, 8 on the pause screen). An even number of icons then lines up with the
+ * inner edges of the half-width buttons; with an odd number one icon stands in the middle.</li>
  * </ul>
  */
 final class IconRow {
     private static final int ICON = 20;
-    private static final int NORMAL_GAP = 4;
+    /** The number of icons that is stretched over the whole width of the menu. */
+    private static final int FULL_ROW = 8;
     private static final int MIN_GAP = 2;
     /** Two buttons count as a pair of half-width buttons when they are this close together. */
     private static final int PAIR_GAP = 12;
@@ -51,30 +49,26 @@ final class IconRow {
         int rightStart = pair[1].getX(), right = pair[1].getRight();
 
         int n = icons.size();
-        int[] xs;
-        if (n % 2 == 0) {
-            int[] a = spread(n / 2, left, leftEnd, false);
-            int[] b = spread(n / 2, rightStart, right, true);
-            xs = a == null || b == null ? null : join(a, b);
-        } else {
-            xs = spread(n, left, right, false);
+        int[] xs = null;
+        if (n == FULL_ROW) {
+            int[] a = spread(n / 2, left, leftEnd);
+            int[] b = spread(n / 2, rightStart, right);
+            if (a != null && b != null) xs = join(a, b);
         }
-        if (xs == null) xs = centred(n, (left + right) / 2);
+        if (xs == null) xs = centred(n, leftEnd, rightStart);
         for (int i = 0; i < n; i++) {
             if (icons.get(i).getX() != xs[i]) icons.get(i).setX(xs[i]);
         }
     }
 
     /**
-     * The x of {@code count} icons spread from {@code from} to {@code to}, or null when they would be closer
-     * than {@value #MIN_GAP} pixels. A single icon stands at the outer edge ({@code atEnd}: the right one).
+     * The x of {@code count} icons spread from {@code from} to {@code to} with equal gaps (pixels that do not
+     * divide go to the middle gaps), or null when they would be closer than {@value #MIN_GAP} pixels.
      */
-    private static int[] spread(int count, int from, int to, boolean atEnd) {
-        int width = to - from;
-        if (count == 1) return width < ICON ? null : new int[] {atEnd ? to - ICON : from};
-        int spare = width - count * ICON;
+    private static int[] spread(int count, int from, int to) {
+        int spare = to - from - count * ICON;
         int gaps = count - 1;
-        if (spare < gaps * MIN_GAP) return null;
+        if (gaps < 1 || spare < gaps * MIN_GAP) return null;
         int gap = spare / gaps;
         int rest = spare - gap * gaps;
         int[] extra = new int[gaps];
@@ -93,14 +87,18 @@ final class IconRow {
         return xs;
     }
 
-    /** Minecraft's own layout: 4-pixel gaps, centred on {@code centre}. */
-    private static int[] centred(int count, int centre) {
-        int width = count * ICON + (count - 1) * NORMAL_GAP;
+    /**
+     * A centred row whose gaps are all the gap between the two half-width buttons ({@code leftEnd} to
+     * {@code rightStart}), around the middle of that gap.
+     */
+    private static int[] centred(int count, int leftEnd, int rightStart) {
+        int gap = Math.max(MIN_GAP, rightStart - leftEnd);
+        int width = count * ICON + (count - 1) * gap;
         int[] xs = new int[count];
-        int x = centre - width / 2;
+        int x = leftEnd + (rightStart - leftEnd - width) / 2;
         for (int i = 0; i < count; i++) {
             xs[i] = x;
-            x += ICON + NORMAL_GAP;
+            x += ICON + gap;
         }
         return xs;
     }

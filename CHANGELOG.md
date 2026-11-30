@@ -2,12 +2,11 @@
 
 ## Unreleased
 
-- **Icon row stretched to the menu's edges** (title and pause screens): the row of square icon buttons
-  starts at the left edge of the buttons above and below it and ends at their right edge. With an even
-  number of icons, each half of the row spans one of the half-width buttons, so the middle gap is the gap
-  between those buttons; with an odd number the icons span the whole width. Left-over pixels go to the
-  middle gap (or the two around the middle icon). Icons are never closer than 2 pixels; when they don't
-  fit, the row stays as Minecraft lays it out (4-pixel gaps, centred).
+- **Icon row fitted to the menu** (title and pause screens): with eight icons the row is stretched between
+  the left and right edges of the buttons above and below it, four icons over each half-width button, so
+  the middle gap is the gap between those buttons. With any other number the row is centred and every gap
+  is the gap between the half-width buttons (4 pixels on the title screen, 8 on the pause screen): an even
+  number of icons lines up with the inner edges of those buttons, an odd number has one icon in the middle.
 - **Settings icon and Flashback:** while Flashback is recording, its pause button stands beside the pause
   menu at the height of the icon row. The helper took it for part of that row when it put its own icon in
   and centred the row, which pushed the row to the left and moved Flashback's button. Only buttons standing
