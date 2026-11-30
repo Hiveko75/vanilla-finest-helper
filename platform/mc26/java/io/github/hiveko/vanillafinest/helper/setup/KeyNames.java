@@ -22,21 +22,40 @@ import net.minecraft.network.chat.Component;
  *       ("Left Ctrl + F12") and extra keys ("F12 or G") when that mod is installed;</li>
  *   <li>{@code <mod>:<hotkey>} ({@code minihud:inventoryPreview}): a malilib hotkey.</li>
  * </ul>
- * Unbound or unknown: the "not set" text.
+ * Unbound or unknown: the "not set" text. {@code {a:<id>}} gives the Hungarian article for that name.
  */
 public final class KeyNames {
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{key:([^}]+)}");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(key|a):([^}]+)}");
 
     private KeyNames() {}
 
     /** The text with every {key:…} replaced by the key's name. */
     public static String fill(String text) {
-        if (text == null || !text.contains("{key:")) return text;
+        if (text == null || (!text.contains("{key:") && !text.contains("{a:"))) return text;
         Matcher m = PLACEHOLDER.matcher(text);
         StringBuilder out = new StringBuilder();
-        while (m.find()) m.appendReplacement(out, Matcher.quoteReplacement(name(m.group(1).trim())));
+        while (m.find()) {
+            String name = name(m.group(2).trim());
+            m.appendReplacement(out, Matcher.quoteReplacement(m.group(1).equals("a") ? hungarianArticle(name) : name));
+        }
         m.appendTail(out);
         return out.toString();
+    }
+
+    /**
+     * {@code {a:<id>}}: the Hungarian article for the key's name, "a" or "az" ("a Home billentyűvel", "az
+     * Insert billentyűvel", "az F7 billentyűvel"). "az" before a vowel, and before a single letter or a
+     * number that is said with a vowel first (F, L, M, N, R, S, X, Y; 1, 5).
+     */
+    static String hungarianArticle(String name) {
+        String n = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        if (n.isEmpty()) return "a";
+        char c = n.charAt(0);
+        if ("aáeéiíoóöőuúüű".indexOf(c) >= 0) return "az";
+        boolean single = n.length() == 1 || !Character.isLetter(n.charAt(1));
+        if (Character.isLetter(c) && single && "flmnrsxy".indexOf(c) >= 0) return "az";
+        if (c == '1' || c == '5') return "az"; // egy, öt (also 10-19 and 50-59: tíz… is rare on keys)
+        return "a";
     }
 
     /** The current name of a key binding or malilib hotkey. */
