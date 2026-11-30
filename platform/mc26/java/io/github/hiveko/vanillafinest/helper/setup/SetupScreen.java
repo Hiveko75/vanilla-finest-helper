@@ -557,6 +557,29 @@ public class SetupScreen extends Screen {
         }
     }
 
+    /**
+     * A folders text with {files}, {Files} and {a:files} / {A:files} (the Hungarian article) filled in: the kinds
+     * of files the installed folder mods save ("screenshots, Litematica schematics and Axiom blueprints").
+     */
+    private String withFiles(String key) {
+        String text = SetupTexts.get(key);
+        if (text.contains("files}")) {
+            List<String> names = new ArrayList<>();
+            for (Row row : rows) names.add(SetupTexts.get("folders.files." + row.textKey));
+            String list = names.isEmpty() ? SetupTexts.get("folders.files.any")
+                    : names.size() == 1 ? names.get(0)
+                    : String.join(", ", names.subList(0, names.size() - 1)) + SetupTexts.get("folders.files.and") + names.get(names.size() - 1);
+            String article = KeyNames.hungarianArticle(list);
+            text = text.replace("{files}", list).replace("{Files}", capitalized(list))
+                    .replace("{a:files}", article).replace("{A:files}", capitalized(article));
+        }
+        return KeyNames.fill(text);
+    }
+
+    private static String capitalized(String s) {
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1);
+    }
+
     // ---------------------------------------------------------------- 3. Folders
 
     private void buildFolders() {
@@ -598,7 +621,7 @@ public class SetupScreen extends Screen {
                 rebuildWidgets();
             });
             b.active = p == Preset.MODPACK || FolderSetup.base(p) != null;
-            b.setTooltip(Tooltip.create(text("folders.preset." + p.name().toLowerCase(java.util.Locale.ROOT) + ".tooltip")));
+            b.setTooltip(Tooltip.create(Component.literal(withFiles("folders.preset." + p.name().toLowerCase(java.util.Locale.ROOT) + ".tooltip"))));
         }
         y += 20 + 5;
 
@@ -649,12 +672,13 @@ public class SetupScreen extends Screen {
             tip.add(Component.literal(path.toString()).withStyle(ChatFormatting.GRAY));
             if (FolderSetup.needsRestart(row)) tip.add(text("folders.restart").copy().withStyle(ChatFormatting.YELLOW));
             hoverTips.add(new HoverTip(cx, ry, cw - changeW - 4, 20, tip));
-            button(text("folders.change"), cx + cw - changeW, ry, changeW, btn ->
+            Button change = button(text("folders.change"), cx + cw - changeW, ry, changeW, btn ->
                     FolderSetup.choose(path, chosen -> {
                         String v = FolderSetup.same(chosen, FolderSetup.effective(row, "")) ? "" : chosen.toString();
                         folders.put(row, v);
                         if (Compat.screen() == this) rebuildWidgets();
                     }));
+            if (SetupTexts.has("folders.change.tooltip")) change.setTooltip(Tooltip.create(text("folders.change.tooltip")));
             y += 21;
         }
     }

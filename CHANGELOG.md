@@ -10,6 +10,9 @@
   and Ready pages fit without scrolling. Every page gets the same height, so the ◀ ▶ buttons stay in place.
 - **Basic Settings texts:** shorter. "You can open it any time in the game with Home" moved from the keyboard
   map text to the Keyboard Map button's tooltip, and the Graphics text is shorter.
+- **Home Folders texts:** the preset tooltips name the files that go there, only for the installed mods
+  ("Screenshots, Litematica schematics, Flashback replays and Axiom blueprints are saved in…"). "Good to know"
+  is shorter; "files already saved are not moved" is now the Change… button's tooltip.
 
 ## 1.0.2
 
