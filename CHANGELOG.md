@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Welcome page, Languages:** the text next to the button is the one the Settings page had: the menu
+  language, the other languages inventory search uses, and "stone" in each of them as the example
+  ("Menus: English. Inventory search also in Hungarian ("Stone", "Kő")."). The sentence about a language
+  added from the keyboard or the computer's language now comes after it.
 - **Icon row fitted to the menu** (title and pause screens): with eight icons the row is stretched between
   the left and right edges of the buttons above and below it, four icons over each half-width button, so
   the middle gap is the gap between those buttons. With any other number the row is centred and every gap

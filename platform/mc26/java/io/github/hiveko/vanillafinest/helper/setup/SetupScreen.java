@@ -367,8 +367,9 @@ public class SetupScreen extends Screen {
 
     /**
      * The chosen languages next to the Languages button: the menu language and, with Language Reload, the
-     * others (inventory search uses them too), with how to switch the menus to one of them. When the second
-     * language was added on the first start, it says why (the computer's keyboard or language).
+     * others that inventory search also uses, with "stone" in each of them as the example, read from that
+     * language's own file ("Stein" for German). When the second language was added on the first start, it
+     * says why (the computer's keyboard or language).
      */
     private String languagesText(List<String> langs) {
         String main = Integrations.languageName(langs.get(0), true);
@@ -376,12 +377,20 @@ public class SetupScreen extends Screen {
         if (langs.size() == 1) return SetupTexts.format("welcome.languages.one", main);
         List<String> extra = new ArrayList<>();
         for (int i = 1; i < langs.size(); i++) extra.add(Integrations.languageName(langs.get(i), false));
-        String text = SetupTexts.format("welcome.languages.more", main, String.join(", ", extra));
+        List<String> words = new ArrayList<>();
+        for (String code : langs) {
+            String w = Integrations.translationIn(code, "block.minecraft.stone");
+            if (w != null && !w.isBlank()) {
+                String quoted = SetupTexts.format("welcome.languages.word", w);
+                if (!words.contains(quoted)) words.add(quoted);
+            }
+        }
+        String text = SetupTexts.format("welcome.languages.more", main, String.join(", ", extra), String.join(", ", words));
         String added = HelperSettings.get("setup.language.added", "");
         if (!added.isEmpty() && langs.indexOf(added) > 0) {
             String why = "keyboard".equals(HelperSettings.get("setup.language.source", "system"))
                     ? "welcome.languages.added.keyboard" : "welcome.languages.added.system";
-            text = SetupTexts.format(why, Integrations.languageName(added, false)) + " " + text;
+            text += " " + SetupTexts.format(why, Integrations.languageName(added, false));
         }
         return text;
     }
