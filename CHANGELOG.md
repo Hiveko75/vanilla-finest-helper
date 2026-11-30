@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Setup screen:** page names in yellow bold ("Welcome to Vanilla Finest!", "Basic Settings", "Home
+  Folders", "Visual Style and Shaders", "Ready to play"); the last page's ✔ button is green.
 - **Folders page:** clearer texts. The preset tooltips say where the files go and whether they stay when
   the modpack is removed; "Good to know" explains why the Minecraft, Desktop or Documents folder is the
   safer choice, that each folder can be set below, and (with One World Folder) how to keep worlds in the

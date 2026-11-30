@@ -7,10 +7,10 @@
   "button.done": "Apply and close",
   "header.position": "%s / %s",
 
-  "title.welcome": "Welcome",
-  "title.settings": "Settings",
-  "title.folders": "Folders",
-  "title.look": "Look",
+  "title.welcome": "Welcome to Vanilla Finest!",
+  "title.settings": "Basic Settings",
+  "title.folders": "Home Folders",
+  "title.look": "Visual Style and Shaders",
   "title.ready": "Ready to play",
 
   "welcome.missing": "## No welcome text yet\n\nThis page shows the modpack's own welcome text, which is not part of the mod. To add one, create **welcome.md** in this folder of the instance:\n\n> %s\n\nWrite it in Markdown: # and ## headings, - lists, **bold**, *italic* and [links](https://modrinth.com). For another language add **welcome.<language>.md** as well (for example welcome.hu_hu.md). Links shown under the text go in **en_us.json** in the same folder, as welcome.links. Reopen this screen to see the change.",

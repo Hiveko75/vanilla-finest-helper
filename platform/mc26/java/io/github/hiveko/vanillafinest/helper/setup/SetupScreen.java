@@ -169,7 +169,7 @@ public class SetupScreen extends Screen {
                 .bounds(px + 12, fy, 20, 20).tooltip(Tooltip.create(text("button.back"))).build());
         back.active = step > 0;
         boolean last = step == STEPS - 1;
-        addRenderableWidget(Button.builder(Component.literal(last ? "✔" : "▶"), b -> {
+        addRenderableWidget(Button.builder(last ? Component.literal("✔").withStyle(ChatFormatting.GREEN) : Component.literal("▶"), b -> {
             if (last) applyAndClose();
             else go(step + 1);
         }).bounds(px + pw - 12 - 20, fy, 20, 20).tooltip(Tooltip.create(text(last ? "button.done" : "button.next"))).build());
@@ -866,8 +866,8 @@ public class SetupScreen extends Screen {
         Compat.blit(g, footerSep, px, py + ph - FOOTER, 0.0F, 0.0F, pw, 2, 32, 2);
         Compat.blit(g, headerSep, px, py + ph - 2, 0.0F, 0.0F, pw, 2, 32, 2);
 
-        // header: "Welcome · 1 / 5"
-        MutableComponent header = Component.literal(SetupTexts.format("title." + STEP_IDS[step])).withStyle(ChatFormatting.WHITE)
+        // header: the page name in yellow bold, then "· 1 / 5"
+        MutableComponent header = Component.literal(SetupTexts.format("title." + STEP_IDS[step])).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
                 .append(Component.literal("  ·  " + SetupTexts.format("header.position", step + 1, STEPS)).withStyle(ChatFormatting.GRAY));
         g.centeredText(font, header, width / 2, py + 4, WHITE);
 

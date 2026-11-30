@@ -4,10 +4,10 @@
   "button.next": "Tovább",
   "button.done": "Alkalmazás és bezárás",
 
-  "title.welcome": "Üdvözlünk",
-  "title.settings": "Beállítások",
-  "title.folders": "Mappák",
-  "title.look": "Megjelenés",
+  "title.welcome": "Üdvözöl a Vanilla Finest!",
+  "title.settings": "Alapbeállítások",
+  "title.folders": "Saját mappák",
+  "title.look": "Megjelenítési stílus és shaderek beállítása",
   "title.ready": "Indulhat a játék",
 
   "welcome.missing": "## Még nincs üdvözlő szöveg\n\nEz az oldal a modcsomag saját üdvözlő szövegét mutatja, ami nem része a modnak. Hozd létre a **welcome.md** fájlt a modcsomag mappájában, itt:\n\n> %s\n\nMarkdown formátumban írd: címsorok (# és ##), felsorolás (-), **félkövér**, *dőlt* és [hivatkozások](https://modrinth.com). Más nyelvhez készíts **welcome.<nyelv>.md** fájlt is (például welcome.hu_hu.md). A szöveg alatt megjelenő hivatkozások ugyanebben a mappában az **en_us.json** fájl welcome.links részébe kerülnek. A változás a képernyő újbóli megnyitásakor látszik.",
