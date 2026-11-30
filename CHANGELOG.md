@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 - **Setup screen:** page names in yellow bold ("Welcome to Vanilla Finest!", "Basic Settings", "Home
   Folders", "Visual Style and Shaders", "Ready to play"); the last page's ✔ button is green.
