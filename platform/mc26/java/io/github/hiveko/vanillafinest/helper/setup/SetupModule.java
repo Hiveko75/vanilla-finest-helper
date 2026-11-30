@@ -49,8 +49,14 @@ public class SetupModule implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.addPhaseOrdering(Event.DEFAULT_PHASE, LATE);
         ScreenEvents.AFTER_INIT.register(LATE, (mc, screen, w, h) -> {
             if (screen instanceof TitleScreen || screen instanceof PauseScreen pause && pause.showsPauseMenu()) {
-                addIcon(screen);
+                List<AbstractWidget> row = addIcon(screen);
                 flashbackTooltip(screen);
+                if (row != null) {
+                    row.sort(java.util.Comparator.comparingInt(AbstractWidget::getX));
+                    // stretched now and after every tick, as other mods lay the row out again while ticking
+                    IconRow.stretch(Screens.getWidgets(screen), row);
+                    ScreenEvents.afterTick(screen).register(s -> IconRow.stretch(Screens.getWidgets(s), row));
+                }
             }
         });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
@@ -143,7 +149,8 @@ public class SetupModule implements ClientModInitializer {
      * added; the row is then centred again. When the row also holds normal buttons (older layouts, where
      * Accessibility sits next to Quit Game), the icon only goes after the last icon and nothing is moved.
      * Buttons at the same height that stand apart from the row (Flashback's recording buttons beside the
-     * pause menu) are not part of it and stay where they are.
+     * pause menu) are not part of it and stay where they are. Returns the row when it holds only icons (it
+     * is then stretched between the menu's edges, see {@link IconRow}), otherwise null.
      */
     /** The largest gap, in pixels, between two buttons that still belong to one row. */
     private static final int ROW_GAP = 8;
@@ -165,7 +172,7 @@ public class SetupModule implements ClientModInitializer {
         return new ArrayList<>(level.subList(from, to + 1));
     }
 
-    private static void addIcon(Screen screen) {
+    private static List<AbstractWidget> addIcon(Screen screen) {
         try {
             SetupTexts.reload();
             List<AbstractWidget> widgets = Screens.getWidgets(screen);
@@ -182,7 +189,7 @@ public class SetupModule implements ClientModInitializer {
             if (anchor == null) {
                 icon.setPosition(screen.width - 24, 4);
                 widgets.add(icon);
-                return;
+                return null;
             }
             int rowY = anchor.getY();
             List<AbstractWidget> row = iconRow(widgets, anchor);
@@ -193,7 +200,7 @@ public class SetupModule implements ClientModInitializer {
                 for (AbstractWidget w : row) right = Math.max(right, w.getRight());
                 icon.setPosition(right + 4 + 20 <= screen.width ? right + 4 : ax - 24, rowY);
                 widgets.add(icon);
-                return;
+                return null;
             }
             // make room after the anchor, put the icon there, centre the whole row
             for (AbstractWidget w : row) if (w.getX() > ax) w.setX(w.getX() + 24);
@@ -207,8 +214,10 @@ public class SetupModule implements ClientModInitializer {
             int shift = (screen.width - (right - left)) / 2 - left;
             for (AbstractWidget w : row) w.setX(w.getX() + shift);
             widgets.add(icon);
+            return row;
         } catch (RuntimeException | LinkageError e) {
             LOGGER.warn("Setup screen: no settings icon on {} ({})", screen.getClass().getSimpleName(), e.toString());
+            return null;
         }
     }
 }
