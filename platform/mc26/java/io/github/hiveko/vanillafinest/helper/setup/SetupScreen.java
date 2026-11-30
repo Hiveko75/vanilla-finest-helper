@@ -26,7 +26,6 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
-import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -313,13 +312,18 @@ public class SetupScreen extends Screen {
         String hint2 = SetupTexts.format("settings.graphics.hint");
         List<FormattedCharSequence> hintLines2 = wrap(hint2, innerW);
 
+        // Box A has the keyboard map hint between its rows when Keycaps is there.
+        boolean keycaps = Integrations.keycaps();
+        List<FormattedCharSequence> keymapLines = keycaps ? wrap(SetupTexts.format("settings.keymap.hint"), innerW) : List.of();
+        int keymapH = keymapLines.isEmpty() ? gap : afterHint + linesHeight(keymapLines) + afterHint;
+
         // Both boxes are equally tall; each one's content (fixed gaps, as in Minecraft's menus) is centred in it.
-        int contentA = head + afterHead + 3 * row + 2 * gap;
+        int contentA = head + afterHead + row + keymapH + row;
         int contentB = head + afterHead + linesHeight(hintLines2) + afterHint + 2 * row + gap;
         int boxH = Math.max(Math.max(contentA, contentB) + 10, (ch - 6) / 2);
         contentNeeded = boxH * 2 + 6;
 
-        // box A: Sound & Controls. Left: the quick settings; right: Minecraft's full screens.
+        // box A: Sound & Controls
         int ya = top();
         paintBox(cx, ya, cw, boxH);
         int y = ya + (boxH - contentA) / 2;
@@ -329,22 +333,20 @@ public class SetupScreen extends Screen {
                 .createButton(minecraft.options, innerX, y, colW));
         button(Component.translatable("options.sounds"), col2, y, colW,
                 btn -> Compat.setScreen(new SoundOptionsScreen(this, minecraft.options)));
-        y += row + gap;
+        y += row;
+        if (!keymapLines.isEmpty()) paintLines(keymapLines, innerX, y + afterHint, HINT);
+        y += keymapH;
         add(new SensitivitySlider(innerX, y, colW));
-        button(Component.translatable("options.controls"), col2, y, colW,
-                btn -> Compat.setScreen(new ControlsScreen(this, minecraft.options)));
-        y += row + gap;
-        String keyProfile = Integrations.keyProfile();
-        Component keysLabel = keyProfile != null
-                ? Component.literal(SetupTexts.format("settings.keybinds", keyProfile))
-                : text("settings.keybinds.plain");
-        boolean keycaps = Integrations.keycaps();
         if (keycaps) {
-            button(text("settings.keymap"), innerX, y, colW, btn -> Integrations.openKeycaps(this))
+            button(text("settings.keymap"), col2, y, colW, btn -> Integrations.openKeycaps(this))
                     .setTooltip(Tooltip.create(text("settings.keymap.tooltip")));
+        } else {
+            String keyProfile = Integrations.keyProfile();
+            Component keysLabel = keyProfile != null
+                    ? Component.literal(SetupTexts.format("settings.keybinds", keyProfile))
+                    : text("settings.keybinds.plain");
+            button(keysLabel, col2, y, colW, btn -> Compat.setScreen(new KeyBindsScreen(this, minecraft.options)));
         }
-        button(keysLabel, keycaps ? col2 : innerX, y, keycaps ? colW : innerW,
-                btn -> Compat.setScreen(new KeyBindsScreen(this, minecraft.options)));
 
         // box B: Graphics, the hint first so it is read before the buttons
         int yb = top() + boxH + 6;

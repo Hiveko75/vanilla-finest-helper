@@ -28,6 +28,7 @@
   "settings.keybinds": "Key Bindings: %s",
   "settings.keybinds.plain": "Key Bindings…",
   "settings.keymap": "Keyboard Map…",
+  "settings.keymap.hint": "Take a good look at the keyboard map: it shows every current key binding of the game, Litematica, Axiom and the other mods. You can open it any time in the game with {key:key.keycaps.open}.",
   "settings.keymap.tooltip": "Every key binding on a picture of the keyboard.",
 
   "settings.section.graphics": "Graphics",

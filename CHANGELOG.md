@@ -12,11 +12,12 @@
   place is left in the mod's own folder in the modpack ("Screenshots (opens the folder)"; .url on Windows,
   .webloc on macOS, .desktop on Linux). It is a file, not a folder link, so removing the modpack never
   deletes anything at the new place. It is replaced or removed when the folder changes again.
-- **Settings page:** "Sound & Controls" has three rows: Master Volume | Music & Sounds…, Mouse
-  Sensitivity | Controls…, Keyboard Map… | Key Bindings (the buttons on the right open Minecraft's full
-  screens). In "Graphics" the hint comes before the buttons. Rows are 4 pixels apart as in Minecraft's
-  menus, and each box's content is centred in it (before, extra height was shared out between the rows).
-  GUI Scale hint: "drag it to the far left for Automatic, otherwise it is set to a fixed size".
+- **Settings page:** "Sound & Controls": Master Volume | Music & Sounds… (Minecraft's full sound screen),
+  then a short text about the keyboard map (every key binding of the game and the mods, and the key that
+  opens it in game), then Mouse Sensitivity | Keyboard Map… (without Keycaps: Key Bindings…). In
+  "Graphics" the hint comes before the buttons. Rows are 4 pixels apart as in Minecraft's menus, and each
+  box's content is centred in it (before, extra height was shared out between the rows). GUI Scale hint:
+  "drag it to the far left for Automatic, otherwise it is set to a fixed size".
 - **Welcome page, Languages:** the text next to the button is the one the Settings page had: the menu
   language, the other languages inventory search uses, and "stone" in each of them as the example
   ("Menus and texts use English, the language on top of the list. Inventory search also in Hungarian
