@@ -25,8 +25,8 @@
   "settings.keybinds": "Billentyűk: %s",
   "settings.keybinds.plain": "Billentyűzetbeállítások…",
   "settings.keymap": "Billentyűzet-térkép…",
-  "settings.keymap.hint": "Érdemes alaposan átnézni a billentyűzet-térképet: a játék, a Litematica, az Axiom és a többi mod összes jelenlegi billentyű-hozzárendelését mutatja. Játék közben bármikor megnyithatod {a:key.keycaps.open} {key:key.keycaps.open} billentyűvel.",
-  "settings.keymap.tooltip": "Megnyitja a billentyűzet-térképet: a játék és a modok összes billentyű-hozzárendelése egy billentyűzet képén. Játék közben {a:key.keycaps.open} {key:key.keycaps.open} billentyűvel is megnyithatod.",
+  "settings.keymap.hint": "Érdemes alaposan átnézni a billentyűzet-térképet: mutatja a játék, a Litematica, az Axiom és a többi mod összes jelenlegi billentyű-hozzárendelését.",
+  "settings.keymap.tooltip": "Játék közben bármikor megnyithatod {a:key.keycaps.open} {key:key.keycaps.open} billentyűvel.",
 
   "settings.section.graphics": "Grafika",
   "settings.graphics_api": "Grafikus API: %s",
@@ -40,7 +40,7 @@
   "settings.guiscale.auto": "Automatikus (%s)",
   "settings.guiscale.tooltip": "A bal szélen Automatikus: a méret az ablakhoz igazodik. Akkor változik, amikor elengeded a csúszkát.",
   "settings.renderdistance.locked": "Bekapcsolt Voxyval a látótávolság 16 marad, azon túl a Voxy rajzolja a tájat.",
-  "settings.graphics.hint": "A Vulkan gyorsabb, de kikapcsolja a Voxyt (újraindítás kell). Bekapcsolt Voxyval a látótávolság 16 marad, azon túl a Voxy rajzolja a tájat. GUI mérete: a bal szélre húzva Automatikus, egyébként egy fix méretre állítható be.",
+  "settings.graphics.hint": "A Vulkan gyorsabb, de kikapcsolja a Voxyt (újraindítás kell). Bekapcsolt Voxyval a látótávolság 16, azon túl a Voxy rajzolja a tájat. A GUI mérete a bal szélen Automatikus.",
 
   "folders.preset.modpack": "Modcsomag",
   "folders.preset.modpack.tooltip": "A modcsomag saját mappáiba kerülnek, és a modcsomag törlésekor velük együtt törlődnek.",

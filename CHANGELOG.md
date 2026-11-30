@@ -6,6 +6,10 @@
   uses) shows again; the page drew only the welcome text.
 - **Key names in the setup texts** with Multi Key Bindings: a combination is written once and short ("Ctrl + F12";
   it showed "Left Control + Left Control + F12").
+- **Setup window size:** when the screen has room, the window grows so that the Basic Settings, Home Folders
+  and Ready pages fit without scrolling. Every page gets the same height, so the ◀ ▶ buttons stay in place.
+- **Basic Settings texts:** shorter. "You can open it any time in the game with Home" moved from the keyboard
+  map text to the Keyboard Map button's tooltip, and the Graphics text is shorter.
 
 ## 1.0.2
 

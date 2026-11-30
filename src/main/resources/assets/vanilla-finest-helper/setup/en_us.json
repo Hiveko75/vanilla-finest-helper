@@ -28,8 +28,8 @@
   "settings.keybinds": "Key Bindings: %s",
   "settings.keybinds.plain": "Key Bindings…",
   "settings.keymap": "Keyboard Map…",
-  "settings.keymap.hint": "Take a good look at the keyboard map: it shows every current key binding of the game, Litematica, Axiom and the other mods. You can open it any time in the game with {key:key.keycaps.open}.",
-  "settings.keymap.tooltip": "Opens the keyboard map: every key binding of the game and the mods on a picture of the keyboard. In the game, {key:key.keycaps.open} opens it too.",
+  "settings.keymap.hint": "Take a good look at the keyboard map: it shows every current key binding of the game, Litematica, Axiom and the other mods.",
+  "settings.keymap.tooltip": "You can open it any time in the game with {key:key.keycaps.open}.",
 
   "settings.section.graphics": "Graphics",
   "settings.graphics_api": "Graphics API: %s",
@@ -43,7 +43,7 @@
   "settings.guiscale.auto": "Automatic (%s)",
   "settings.guiscale.tooltip": "Far left is Automatic: the size follows the window. Changed when you let go of the slider.",
   "settings.renderdistance.locked": "With Voxy on, the render distance stays at 16 and Voxy draws the land beyond it.",
-  "settings.graphics.hint": "Vulkan is faster but turns Voxy off (needs a restart). With Voxy on, the render distance stays at 16 and Voxy draws the land beyond it. GUI Scale: drag it to the far left for Automatic, otherwise it is set to a fixed size.",
+  "settings.graphics.hint": "Vulkan is faster but turns Voxy off (needs a restart). With Voxy on, the render distance is 16 and Voxy draws the land beyond it. GUI Scale is Automatic at the far left.",
 
   "folders.preset.modpack": "Modpack",
   "folders.preset.modpack.tooltip": "Saved in this modpack's own folders. They are deleted when the modpack is removed.",

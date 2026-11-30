@@ -154,6 +154,37 @@ public class SetupScreen extends Screen {
         pw = Math.min(PANEL_W, width - 12);
         int space = height - LOGO_BOTTOM;
         ph = Math.max(110, Math.min(PANEL_H, space - 9));
+        // When the screen has room, the panel grows so that no page has to scroll. All pages get the same
+        // height, so the title and the ◀ ▶ buttons stay in place while paging.
+        int room = Math.max(110, space - 9) - ph;
+        if (room > 0) {
+            int keepStep = step, keepScroll = scroll, grow = 0;
+            place(space);
+            for (int s : new int[]{1, 2, 4}) {
+                step = s;
+                scroll = 0;
+                buildPage();
+                grow = Math.max(grow, contentNeeded - ch);
+                clearPage();
+            }
+            step = keepStep;
+            scroll = keepScroll;
+            ph += Math.max(0, Math.min(room, grow));
+        }
+        place(space);
+        buildPage();
+        int maxScroll = Math.max(0, contentNeeded - ch);
+        if (scroll > maxScroll) {
+            scroll = maxScroll;
+            rebuildWidgets();
+            return;
+        }
+        for (AbstractWidget w : content) {
+            w.visible = w.getY() >= cy - 1 && w.getBottom() <= cy + ch + 1;
+        }
+    }
+
+    private void place(int space) {
         px = (width - pw) / 2;
         py = LOGO_BOTTOM + Math.max(5, (space - ph - 7) / 2);
         if (py + ph > height) py = Math.max(0, height - ph);
@@ -161,7 +192,10 @@ public class SetupScreen extends Screen {
         cw = pw - 2 * PAD_X;
         cy = py + HEADER + PAD_Y;
         ch = py + ph - FOOTER - PAD_Y - cy;
+    }
 
+    /** The footer buttons and the current step's content. */
+    private void buildPage() {
         // footer: ◀, ▶ / ✔ (the Vanilla Finest logo is drawn between them)
         int fy = py + ph - FOOTER + 4;
         Button back = addRenderableWidget(Button.builder(Component.literal("◀"), b -> go(step - 1))
@@ -181,15 +215,14 @@ public class SetupScreen extends Screen {
             case 3 -> buildLook();
             default -> buildReady();
         }
-        int maxScroll = Math.max(0, contentNeeded - ch);
-        if (scroll > maxScroll) {
-            scroll = maxScroll;
-            rebuildWidgets();
-            return;
-        }
-        for (AbstractWidget w : content) {
-            w.visible = w.getY() >= cy - 1 && w.getBottom() <= cy + ch + 1;
-        }
+    }
+
+    private void clearPage() {
+        clearWidgets();
+        content.clear();
+        paints.clear();
+        hoverTips.clear();
+        dropdown = null;
     }
 
     private void go(int newStep) {
