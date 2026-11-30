@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Settings page:** "Sound & Controls" has three rows: Master Volume | Music & Sounds…, Mouse
+  Sensitivity | Controls…, Keyboard Map… | Key Bindings (the buttons on the right open Minecraft's full
+  screens). In "Graphics" the hint comes before the buttons. Rows are 4 pixels apart as in Minecraft's
+  menus, and each box's content is centred in it (before, extra height was shared out between the rows).
+  GUI Scale hint: "drag it to the far left for Automatic, otherwise it is set to a fixed size".
 - **Welcome page, Languages:** the text next to the button is the one the Settings page had: the menu
   language, the other languages inventory search uses, and "stone" in each of them as the example
   ("Menus and texts use English, the language on top of the list. Inventory search also in Hungarian

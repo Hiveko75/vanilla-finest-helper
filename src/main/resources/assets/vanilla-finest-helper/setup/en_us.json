@@ -42,7 +42,7 @@
   "settings.guiscale.auto": "Automatic (%s)",
   "settings.guiscale.tooltip": "Far left is Automatic: the size follows the window. Changed when you let go of the slider.",
   "settings.renderdistance.locked": "With Voxy on, the render distance stays at 16 and Voxy draws the land beyond it.",
-  "settings.graphics.hint": "Vulkan is faster but turns Voxy off (needs a restart). With Voxy on, the render distance stays at 16 and Voxy draws the land beyond it. GUI Scale: far left is Automatic.",
+  "settings.graphics.hint": "Vulkan is faster but turns Voxy off (needs a restart). With Voxy on, the render distance stays at 16 and Voxy draws the land beyond it. GUI Scale: drag it to the far left for Automatic, otherwise it is set to a fixed size.",
 
   "folders.preset.modpack": "Modpack",
   "folders.preset.modpack.tooltip": "Each mod's own folder inside this modpack.",

@@ -39,7 +39,7 @@
   "settings.guiscale.auto": "Automatikus (%s)",
   "settings.guiscale.tooltip": "A bal szélen Automatikus: a méret az ablakhoz igazodik. Akkor változik, amikor elengeded a csúszkát.",
   "settings.renderdistance.locked": "Bekapcsolt Voxyval a látótávolság 16 marad, azon túl a Voxy rajzolja a tájat.",
-  "settings.graphics.hint": "A Vulkan gyorsabb, de kikapcsolja a Voxyt (újraindítás kell). Bekapcsolt Voxyval a látótávolság 16 marad, azon túl a Voxy rajzolja a tájat. GUI mérete: a bal szélen Automatikus.",
+  "settings.graphics.hint": "A Vulkan gyorsabb, de kikapcsolja a Voxyt (újraindítás kell). Bekapcsolt Voxyval a látótávolság 16 marad, azon túl a Voxy rajzolja a tájat. GUI mérete: a bal szélre húzva Automatikus, egyébként egy fix méretre állítható be.",
 
   "folders.preset.modpack": "Modcsomag",
   "folders.preset.modpack.tooltip": "Minden mod a saját mappáját használja ebben a modcsomagban.",

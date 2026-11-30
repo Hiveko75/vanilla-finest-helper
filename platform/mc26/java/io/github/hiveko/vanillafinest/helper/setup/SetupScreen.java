@@ -25,6 +25,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
+import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -305,64 +307,75 @@ public class SetupScreen extends Screen {
     private void buildSettings() {
         int innerX = cx + 7, innerW = cw - 14;
         int colW = (innerW - 8) / 2;
+        int col2 = innerX + colW + 8;
+        final int head = 9, afterHead = 5, row = 20, gap = 4, afterHint = 5;
 
         String hint2 = SetupTexts.format("settings.graphics.hint");
         List<FormattedCharSequence> hintLines2 = wrap(hint2, innerW);
 
-        // Sound & Controls: master volume, mouse sensitivity, key bindings
-        int[] a = {9, 20, 20};
-        int[] b = {9, 20, 20, linesHeight(hintLines2)};
-        int needA = needed(a, 3) + 10, needB = needed(b, 3) + 10;
-        int boxH = Math.max(Math.max(needA, needB), (ch - 6) / 2);
+        // Both boxes are equally tall; each one's content (fixed gaps, as in Minecraft's menus) is centred in it.
+        int contentA = head + afterHead + 3 * row + 2 * gap;
+        int contentB = head + afterHead + linesHeight(hintLines2) + afterHint + 2 * row + gap;
+        int boxH = Math.max(Math.max(contentA, contentB) + 10, (ch - 6) / 2);
         contentNeeded = boxH * 2 + 6;
 
-        // box A
+        // box A: Sound & Controls. Left: the quick settings; right: Minecraft's full screens.
         int ya = top();
         paintBox(cx, ya, cw, boxH);
-        int[] pa = spread(ya + 5, boxH - 10, a, 3);
-        paintLines(List.of(text("settings.section.controls").getVisualOrderText()), innerX, pa[0], YELLOW);
+        int y = ya + (boxH - contentA) / 2;
+        paintLines(List.of(text("settings.section.controls").getVisualOrderText()), innerX, y, YELLOW);
+        y += head + afterHead;
         add(minecraft.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER)
-                .createButton(minecraft.options, innerX, pa[1], colW));
-        add(new SensitivitySlider(innerX + colW + 8, pa[1], colW));
+                .createButton(minecraft.options, innerX, y, colW));
+        button(Component.translatable("options.sounds"), col2, y, colW,
+                btn -> Compat.setScreen(new SoundOptionsScreen(this, minecraft.options)));
+        y += row + gap;
+        add(new SensitivitySlider(innerX, y, colW));
+        button(Component.translatable("options.controls"), col2, y, colW,
+                btn -> Compat.setScreen(new ControlsScreen(this, minecraft.options)));
+        y += row + gap;
         String keyProfile = Integrations.keyProfile();
         Component keysLabel = keyProfile != null
                 ? Component.literal(SetupTexts.format("settings.keybinds", keyProfile))
                 : text("settings.keybinds.plain");
         boolean keycaps = Integrations.keycaps();
-        button(keysLabel, innerX, pa[2], keycaps ? colW : innerW,
-                btn -> Compat.setScreen(new KeyBindsScreen(this, minecraft.options)));
         if (keycaps) {
-            button(text("settings.keymap"), innerX + colW + 8, pa[2], colW, btn -> Integrations.openKeycaps(this))
+            button(text("settings.keymap"), innerX, y, colW, btn -> Integrations.openKeycaps(this))
                     .setTooltip(Tooltip.create(text("settings.keymap.tooltip")));
         }
+        button(keysLabel, keycaps ? col2 : innerX, y, keycaps ? colW : innerW,
+                btn -> Compat.setScreen(new KeyBindsScreen(this, minecraft.options)));
 
-        // box B: Graphics
+        // box B: Graphics, the hint first so it is read before the buttons
         int yb = top() + boxH + 6;
         paintBox(cx, yb, cw, boxH);
-        int[] pb = spread(yb + 5, boxH - 10, b, 3);
-        paintLines(List.of(text("settings.section.graphics").getVisualOrderText()), innerX, pb[0], YELLOW);
-        add(Compat.graphicsApiButton(minecraft.options, innerX, pb[1], colW));
+        y = yb + (boxH - contentB) / 2;
+        paintLines(List.of(text("settings.section.graphics").getVisualOrderText()), innerX, y, YELLOW);
+        y += head + afterHead;
+        paintLines(hintLines2, innerX, y, HINT);
+        y += linesHeight(hintLines2) + afterHint;
+        add(Compat.graphicsApiButton(minecraft.options, innerX, y, colW));
         boolean vulkan = Integrations.runningOnVulkan();
         if (voxyOn != null) {
             Button voxy = button(Component.literal(SetupTexts.format("settings.voxy", SetupTexts.get(voxyOn ? "on" : "off"))),
-                    innerX + colW + 8, pb[1], colW, btn -> {
+                    col2, y, colW, btn -> {
                         voxyOn = !voxyOn;
                         rebuildWidgets();
                     });
             voxy.active = !vulkan;
             voxy.setTooltip(Tooltip.create(text(vulkan ? "settings.voxy.vulkan" : "settings.voxy.tooltip")));
         } else {
-            Button voxy = button(text("settings.voxy.missing"), innerX + colW + 8, pb[1], colW, btn -> {});
+            Button voxy = button(text("settings.voxy.missing"), col2, y, colW, btn -> {});
             voxy.active = false;
         }
-        add(new GuiScaleSlider(innerX, pb[2], colW));
+        y += row + gap;
+        add(new GuiScaleSlider(innerX, y, colW));
         if (voxyOn != null && voxyOn && !vulkan) {
-            LockedRenderDistance rd = add(new LockedRenderDistance(innerX + colW + 8, pb[2], colW));
+            LockedRenderDistance rd = add(new LockedRenderDistance(col2, y, colW));
             rd.setTooltip(Tooltip.create(text("settings.renderdistance.locked")));
         } else {
-            add(minecraft.options.renderDistance().createButton(minecraft.options, innerX + colW + 8, pb[2], colW));
+            add(minecraft.options.renderDistance().createButton(minecraft.options, col2, y, colW));
         }
-        paintLines(hintLines2, innerX, pb[3], HINT);
     }
 
     /**
