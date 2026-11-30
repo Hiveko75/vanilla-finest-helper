@@ -531,9 +531,13 @@ public class SetupScreen extends Screen {
 
         int innerW = cw - 14;
         List<List<FormattedCharSequence>> hints = new ArrayList<>();
-        for (int i = 1; i <= 3; i++) {
+        for (int i = 1; i <= 9; i++) {
             String key = "folders.hint." + i;
             if (SetupTexts.has(key)) hints.add(wrap(SetupTexts.format(key), innerW));
+        }
+        // keeping worlds in the launcher's folder needs One World Folder's button next to Singleplayer
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("oneworldfolder") && SetupTexts.has("folders.hint.worlds")) {
+            hints.add(wrap(SetupTexts.format("folders.hint.worlds"), innerW));
         }
         if (oneDrive) hints.add(wrap(SetupTexts.format("folders.onedrive"), innerW));
         int boxContent = 9;

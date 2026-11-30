@@ -186,6 +186,7 @@ final class FolderSetup {
                 case BLUEPRINTS -> Folders.set(Folders.AXIOM, text);
             }
             LOGGER.info("Setup screen: {} folder is {}", row, text.isEmpty() ? "the mod's own folder in this instance" : text);
+            FolderLinks.update(row, text);
         } catch (RuntimeException | LinkageError e) {
             LOGGER.warn("Setup screen: cannot change the {} folder ({})", row, e.toString());
         }

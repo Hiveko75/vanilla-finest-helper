@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Folders page:** clearer texts. The preset tooltips say where the files go and whether they stay when
+  the modpack is removed; "Good to know" explains why the Minecraft, Desktop or Documents folder is the
+  safer choice, that each folder can be set below, and (with One World Folder) how to keep worlds in the
+  launcher's folder.
+- **Shortcut in the modpack's folder:** when a folder is moved out of the modpack, a shortcut to the new
+  place is left in the mod's own folder in the modpack ("Screenshots (opens the folder)"; .url on Windows,
+  .webloc on macOS, .desktop on Linux). It is a file, not a folder link, so removing the modpack never
+  deletes anything at the new place. It is replaced or removed when the folder changes again.
 - **Settings page:** "Sound & Controls" has three rows: Master Volume | Music & Sounds…, Mouse
   Sensitivity | Controls…, Keyboard Map… | Key Bindings (the buttons on the right open Minecraft's full
   screens). In "Graphics" the hint comes before the buttons. Rows are 4 pixels apart as in Minecraft's
