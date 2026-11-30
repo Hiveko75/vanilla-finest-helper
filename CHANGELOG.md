@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Home Folders page:** "Good to know" is a bulleted list, like the news box on the welcome page. The folder
+  path under the preset buttons is gone (each folder's path is shown in its row below).
+
 ## 1.0.3
 
 - **Welcome page:** the text next to the Languages button (the menu language and the languages inventory search

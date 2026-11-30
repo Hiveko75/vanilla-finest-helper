@@ -46,6 +46,7 @@ import net.minecraft.util.FormattedCharSequence;
  * apply at once, as in Options. Voxy, the folders and the look are applied with ✔ on the last step.
  */
 public class SetupScreen extends Screen {
+    private static final int BULLET_W = 8;
     private static final int PANEL_W = 430, PANEL_H = 262, HEADER = 16, FOOTER = 27, PAD_X = 16, PAD_Y = 7;
     private static final int LOGO_BOTTOM = LogoRenderer.DEFAULT_HEIGHT_OFFSET + LogoRenderer.LOGO_HEIGHT - 7 + 14;
     private static final int STEPS = 5;
@@ -587,7 +588,8 @@ public class SetupScreen extends Screen {
         boolean oneDrive = false;
         for (Row row : rows) oneDrive |= FolderSetup.inOneDrive(FolderSetup.effective(row, folders.get(row)));
 
-        int innerW = cw - 14;
+        // "Good to know" is a bulleted list, like the news box on the welcome page
+        int innerW = cw - 14 - BULLET_W;
         List<List<FormattedCharSequence>> hints = new ArrayList<>();
         for (int i = 1; i <= 9; i++) {
             String key = "folders.hint." + i;
@@ -603,7 +605,7 @@ public class SetupScreen extends Screen {
         int boxNeed = boxContent + 8;
         int rowsH = rows.isEmpty() ? 9 : rows.size() * 20 + (rows.size() - 1);
 
-        int[] parts = {20, 9, boxNeed, rowsH};
+        int[] parts = {20, boxNeed, rowsH};
         int need = needed(parts, 5);
         int boxH = boxNeed + Math.max(0, ch - need);
         contentNeeded = need + (boxH - boxNeed);
@@ -625,16 +627,6 @@ public class SetupScreen extends Screen {
         }
         y += 20 + 5;
 
-        // the base folder of the chosen preset
-        String where;
-        if (preset == Preset.MODPACK) where = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().toAbsolutePath().normalize().toString();
-        else if (preset != null) where = Objects.toString(FolderSetup.base(preset), "");
-        else where = SetupTexts.format("folders.mixed");
-        String whereText = cutLeft(where, cw);
-        int whereY = y;
-        paints.add(g -> g.text(font, whereText, cx, whereY, WHITE, true));
-        y += 9 + 5;
-
         // Good to know
         paintBox(cx, y, cw, boxH);
         int[] heights = new int[hints.size() + 1];
@@ -645,7 +637,9 @@ public class SetupScreen extends Screen {
         paintLines(List.of(text("folders.box.title").getVisualOrderText()), cx + 7, hy[0], YELLOW);
         for (int i = 0; i < hints.size(); i++) {
             boolean od = oneDrive && i == hints.size() - 1;
-            paintLines(hints.get(i), cx + 7, hy[i + 1], od ? YELLOW : HINT);
+            int color = od ? YELLOW : HINT, by = hy[i + 1];
+            paints.add(g -> g.text(font, "•", cx + 8, by, color, true));
+            paintLines(hints.get(i), cx + 7 + BULLET_W, by, color);
         }
         y += boxH + 5;
 

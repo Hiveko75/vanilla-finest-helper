@@ -50,7 +50,6 @@
   "folders.preset.desktop.tooltip": "{A:files} {files} az asztalon egy Minecraft-mappába kerülnek: a modcsomag törlése után is megmaradnak, és minden Vanilla Finest-verzió megtalálja őket.",
   "folders.preset.documents": "Dokumentumok",
   "folders.preset.documents.tooltip": "{A:files} {files} a Dokumentumokban egy Minecraft-mappába kerülnek: a modcsomag törlése után is megmaradnak, és minden Vanilla Finest-verzió megtalálja őket.",
-  "folders.mixed": "Különböző mappák (egyenként beállítva)",
   "folders.box.title": "Jó tudni",
   "folders.hint.1": "A modcsomag mappáiban tárolt fájlok a modcsomag törlésekor elvesznek. Javasoljuk a Minecraft, az Asztal vagy a Dokumentumok mappát: ott megmaradnak.",
   "folders.hint.2": "A modcsomag saját mappáiba parancsikont teszünk, amely a kiválasztott helyre mutat, így onnan is könnyen megtalálod a fájljaidat.",

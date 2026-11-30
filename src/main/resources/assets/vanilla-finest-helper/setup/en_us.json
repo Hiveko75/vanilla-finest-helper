@@ -53,7 +53,6 @@
   "folders.preset.desktop.tooltip": "{Files} are saved in a Minecraft folder on your desktop. They stay when the modpack is removed, and every Vanilla Finest version finds them.",
   "folders.preset.documents": "Documents",
   "folders.preset.documents.tooltip": "{Files} are saved in a Minecraft folder in your Documents. They stay when the modpack is removed, and every Vanilla Finest version finds them.",
-  "folders.mixed": "Different folders (set one by one)",
   "folders.box.title": "Good to know",
   "folders.hint.1": "Files kept in the modpack's folders are deleted when the modpack is removed. We recommend the Minecraft, Desktop or Documents folder: files there are kept.",
   "folders.hint.2": "A shortcut to the chosen folder is placed in the modpack's own folders, so your files are easy to find from there too.",
