@@ -300,6 +300,33 @@ public class SetupScreen extends Screen {
 
     // ---------------------------------------------------------------- 1. Welcome
 
+    private static final java.util.regex.Pattern MOD_TAG =
+            java.util.regex.Pattern.compile("^(\\s*(?:>\\s*)?(?:[-*]\\s+)?)\\{mod:([^}]+)}\\s*");
+
+    /**
+     * Lines of the welcome text that start with {mod:id} (after "> " and "- ", if any) are kept only when that mod
+     * is loaded; {mod:a|b} keeps the line when one of them is. The tag itself is removed.
+     */
+    private static String onlyLoadedMods(String text) {
+        StringBuilder out = new StringBuilder();
+        boolean first = true;
+        for (String line : text.split("\n", -1)) {
+            java.util.regex.Matcher m = MOD_TAG.matcher(line);
+            if (m.find()) {
+                boolean loaded = false;
+                for (String id : m.group(2).split("\\|")) {
+                    if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id.strip())) loaded = true;
+                }
+                if (!loaded) continue;
+                line = m.group(1) + line.substring(m.end());
+            }
+            if (!first) out.append('\n');
+            out.append(line);
+            first = false;
+        }
+        return out.toString();
+    }
+
     private void buildWelcome() {
         // the modpack's links: a line of text links at the end of the welcome text
         List<String> links = new ArrayList<>();
@@ -316,7 +343,7 @@ public class SetupScreen extends Screen {
             }
             links.add("[" + label + "](" + url + ")");
         }
-        String text = SetupTexts.welcome();
+        String text = onlyLoadedMods(SetupTexts.welcome());
         if (!links.isEmpty()) text = text.stripTrailing() + "\n\n" + String.join("  ·  ", links);
 
         // the languages, under the text

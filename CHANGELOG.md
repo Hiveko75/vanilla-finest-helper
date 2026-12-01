@@ -6,6 +6,9 @@
   the welcome text when the screen has room, like for the other pages.
 - **Home Folders, English:** the preset tooltips showed "{Files}" instead of the list of files (the check only
   looked for the lower-case placeholder).
+- **Welcome text:** a line that starts with `{mod:id}` (also after "- " or "> ") is shown only when that mod is
+  loaded, e.g. `- {mod:picturemode} Picture Mode doesn't work…` only in the edition that has Picture Mode.
+  `{mod:a|b}` shows it when one of them is loaded.
 
 ## 1.0.4
 
