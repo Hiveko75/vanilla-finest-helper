@@ -4,6 +4,8 @@
 
 - **Welcome page:** one more pixel between paragraphs and between list items. The setup window also grows for
   the welcome text when the screen has room, like for the other pages.
+- **Home Folders, English:** the preset tooltips showed "{Files}" instead of the list of files (the check only
+  looked for the lower-case placeholder).
 
 ## 1.0.4
 

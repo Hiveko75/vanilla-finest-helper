@@ -567,7 +567,7 @@ public class SetupScreen extends Screen {
      */
     private String withFiles(String key) {
         String text = SetupTexts.get(key);
-        if (text.contains("files}")) {
+        if (text.contains("files}") || text.contains("Files}")) {
             List<String> names = new ArrayList<>();
             for (Row row : rows) names.add(SetupTexts.get("folders.files." + row.textKey));
             String list = names.isEmpty() ? SetupTexts.get("folders.files.any")
