@@ -117,6 +117,20 @@ final class Compat {
         g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, regionW, regionH, texW, texH);
     }
 
+    /** Registers (or replaces) a texture made from ARGB pixels, e.g. a Look page preview picture. */
+    static void pictureTexture(Identifier id, int w, int h, int[] argb) {
+        com.mojang.blaze3d.platform.NativeImage image = new com.mojang.blaze3d.platform.NativeImage(w, h, false);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) image.setPixel(x, y, argb[y * w + x]);
+        }
+        Minecraft.getInstance().getTextureManager().register(id,
+                new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Vanilla Finest preview", image));
+    }
+
+    static void releaseTexture(Identifier id) {
+        Minecraft.getInstance().getTextureManager().release(id);
+    }
+
     static void sprite(GuiGraphics g, Identifier sprite, int x, int y, int w, int h) {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h);
     }

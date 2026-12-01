@@ -9,6 +9,11 @@
 - **Welcome text:** a line that starts with `{mod:id}` (also after "- " or "> ") is shown only when that mod is
   loaded, e.g. `- {mod:picturemode} Picture Mode doesn't work…` only in the edition that has Picture Mode.
   `{mod:a|b}` shows it when one of them is loaded.
+- **Look page: preview pictures.** The picture for the chosen style and shader is shown from
+  `config/vanilla-finest-helper/setup/previews.zip` (made with Helper Preview Maker; the pack downloads it). Shaders
+  are matched by name without version numbers, so the pictures still fit after a shader update. The picture is
+  scaled to the screen's real pixels with a smooth filter. Without the zip, or for a style or shader that has no
+  picture, the placeholder stays.
 
 ## 1.0.4
 

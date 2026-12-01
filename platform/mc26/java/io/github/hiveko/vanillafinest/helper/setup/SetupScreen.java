@@ -69,6 +69,10 @@ public class SetupScreen extends Screen {
     private List<Look.Shader> shaders = List.of();
     private String shadersLanguage = "";
     private Look.Shader shader, shaderInitial;
+    /** The preview picture now in the texture {@link #PREVIEW} ("picture@WxH"), and whether it could be shown. */
+    private String previewKey;
+    private boolean previewShown;
+    private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath("vanilla-finest-helper", "setup/preview");
     private Markdown welcome;
     /** The height the welcome page needs without scrolling (text, then the languages strip). */
     private int welcomeNeeded;
@@ -743,6 +747,18 @@ public class SetupScreen extends Screen {
         int prevH = Math.min(areaH, cw * 9 / 16);
         int prevW = prevH * 16 / 9;
         int prevX = cx + (cw - prevW) / 2, prevY = areaTop + (areaH - prevH) / 2;
+        // the picture from the pack's previews.zip, one texture pixel per screen pixel
+        int scale = (int) Math.round((double) minecraft.getWindow().getGuiScale());
+        int pixW = prevW * scale, pixH = prevH * scale;
+        String picture = Previews.find(profile.id(), shader == null ? "" : shader.file());
+        if (picture != null && showPreview(picture, pixW, pixH)) {
+            paints.add(g -> {
+                Compat.blit(g, PREVIEW, prevX, prevY, 0.0F, 0.0F, prevW, prevH, pixW, pixH, pixW, pixH);
+                g.outline(prevX - 1, prevY - 1, prevW + 2, prevH + 2, 0x59FFFFFF);
+            });
+            hoverTips.add(new HoverTip(prevX, prevY, prevW, prevH, profileTooltip(profile)));
+            return;
+        }
         String title = SetupTexts.format("look.preview");
         String combo = profile.name() + " + " + plainShaderName(shader);
         String soon = SetupTexts.format("look.preview.soon");
@@ -915,6 +931,26 @@ public class SetupScreen extends Screen {
         Compat.setScreen(parent);
         if (shaderChanged) Integrations.Iris.apply(shader.file());
         if (profileChanged) Look.applyProfile(profile);
+    }
+
+    /** Puts the picture into the texture {@link #PREVIEW} unless it is there already; false if it can't be read. */
+    private boolean showPreview(String picture, int pixW, int pixH) {
+        String key = picture + "@" + pixW + "x" + pixH;
+        if (key.equals(previewKey)) return previewShown;
+        int[] argb = Previews.pixels(picture, pixW, pixH);
+        previewKey = key;
+        previewShown = argb != null;
+        if (previewShown) Compat.pictureTexture(PREVIEW, pixW, pixH, argb);
+        return previewShown;
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        if (previewKey != null) {
+            Compat.releaseTexture(PREVIEW);
+            previewKey = null;
+        }
     }
 
     @Override
