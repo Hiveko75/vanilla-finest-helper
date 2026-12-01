@@ -42,7 +42,7 @@ final class Markdown {
     private final List<Block> blocks;
     private final List<Line> lines = new ArrayList<>();
     private final List<Rect> boxes = new ArrayList<>();
-    private int x, y, w, h, contentHeight;
+    private int x, y, w, h, contentHeight, fullHeight;
     private double scroll;
     private boolean dragging;
 
@@ -188,8 +188,14 @@ final class Markdown {
         this.w = w;
         this.h = h;
         layout(w);
+        fullHeight = contentHeight;
         if (contentHeight > h) layout(w - SCROLLBAR - 4);
         scroll = clamp(scroll);
+    }
+
+    /** The text's height at the area's full width, i.e. the height it needs to show without a scrollbar. */
+    int fullHeight() {
+        return fullHeight;
     }
 
     private void layout(int width) {
@@ -211,10 +217,10 @@ final class Markdown {
                     if (!first) cy += 4;
                     cy = text(b.text(), left, cy, width, WHITE) + 2;
                 }
-                case PARAGRAPH -> cy = text(b.text(), left, cy, width, TEXT) + 5;
+                case PARAGRAPH -> cy = text(b.text(), left, cy, width, TEXT) + 6;
                 case ITEM -> {
                     lines.add(new Line(Component.literal("•").getVisualOrderText(), left + 1, cy, TEXT));
-                    cy = text(b.text(), left + 8, cy, width - 8, TEXT) + 1;
+                    cy = text(b.text(), left + 8, cy, width - 8, TEXT) + 2;
                 }
                 case BOX -> {
                     cy += first ? 0 : 1;

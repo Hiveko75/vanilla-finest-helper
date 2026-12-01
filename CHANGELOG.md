@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Welcome page:** one more pixel between paragraphs and between list items. The setup window also grows for
+  the welcome text when the screen has room, like for the other pages.
+
 ## 1.0.4
 
 - **Home Folders page:** "Good to know" is a bulleted list, like the news box on the welcome page. The folder

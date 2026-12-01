@@ -70,6 +70,8 @@ public class SetupScreen extends Screen {
     private String shadersLanguage = "";
     private Look.Shader shader, shaderInitial;
     private Markdown welcome;
+    /** The height the welcome page needs without scrolling (text, then the languages strip). */
+    private int welcomeNeeded;
 
     // layout of the current step
     private int px, py, pw, ph, cx, cy, cw, ch;
@@ -161,11 +163,11 @@ public class SetupScreen extends Screen {
         if (room > 0) {
             int keepStep = step, keepScroll = scroll, grow = 0;
             place(space);
-            for (int s : new int[]{1, 2, 4}) {
+            for (int s : new int[]{0, 1, 2, 4}) {
                 step = s;
                 scroll = 0;
                 buildPage();
-                grow = Math.max(grow, contentNeeded - ch);
+                grow = Math.max(grow, (s == 0 ? welcomeNeeded : contentNeeded) - ch);
                 clearPage();
             }
             step = keepStep;
@@ -327,6 +329,7 @@ public class SetupScreen extends Screen {
 
         welcome = new Markdown(font, text);
         welcome.setArea(cx, cy, cw, Math.max(30, ch - stripH - 6));
+        welcomeNeeded = welcome.fullHeight() + stripH + 6;
         contentNeeded = ch;
 
         Button languages = button(text("settings.languages"), cx, stripY + (stripH - 20) / 2, buttonW,
