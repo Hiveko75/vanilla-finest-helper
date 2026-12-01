@@ -25,7 +25,7 @@
   "settings.keybinds": "Billentyűk: %s",
   "settings.keybinds.plain": "Billentyűzetbeállítások…",
   "settings.keymap": "Billentyűzet-térkép…",
-  "settings.keymap.hint": "Érdemes alaposan átnézni a billentyűzet-térképet: mutatja a játék, a Litematica, az Axiom és a többi mod összes jelenlegi billentyű-hozzárendelését.",
+  "settings.keymap.hint": "Érdemes alaposan átnézni a billentyűzet-térképet: mutatja a játék, a Litematica, az Axiom és a többi mod összes jelenlegi hozzárendelését.",
   "settings.keymap.tooltip": "Játék közben bármikor megnyithatod {a:key.keycaps.open} {key:key.keycaps.open} billentyűvel.",
 
   "settings.section.graphics": "Grafika",
