@@ -91,10 +91,10 @@ the log says why (`Flashback replays module off: made for Flashback 0.43.6, foun
 
 ## Home folders module (first start of an instance, off by default)
 
-**Off by default since 1.1.1:** screenshots, schematics, replays and blueprints stay in the
+**Off by default:** screenshots, schematics, replays and blueprints stay in the
 instance's own folders (each mod's default). To use the shared Minecraft folder instead, set
 `homefolders.enabled=true` in `config/vanilla-finest-helper.properties`; the module then runs once
-on the next start. Instances where it already ran (1.0.0, 1.1.0) keep the folders it set.
+on the next start. Instances where an earlier test build already ran it keep the folders it set.
 
 When switched on, the first time an instance starts, this module points the folder settings of three
 mods at the player's shared Minecraft folder, so all instances use the same folders:
@@ -142,7 +142,7 @@ Two more folders the helper sets:
 - The Flashback hook is in its own mixin configuration (`vanilla-finest-helper.mixins.json`,
   not required), so if another mod ever loads Flashback's class too early, the hook is skipped with an
   error in the log instead of stopping the game. Axiom cannot be hooked at all: its mixin plugin loads
-  Axiom's main class before other mods' mixins are prepared (that crashed 1.1.0 at start-up).
+  Axiom's main class before other mods' mixins are prepared (that crashed an earlier test build at start-up).
 
 ## Files
 
