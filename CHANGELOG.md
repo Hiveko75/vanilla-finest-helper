@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- **Settings icon on the older title screens (26.1.2, 1.21.11, 1.21.1 layouts with Accessibility next to Quit
-  Game):** the icon now stands above the Accessibility icon, beside the button over that row (in the packs: next
+- **Settings icon on the older title screens (Accessibility next to Quit Game, as in the 26.1.2 and 1.21.11
+  packs):** the icon now stands above the Accessibility icon, beside the button over that row (in the packs: next
   to Gallery). It used to go right of Accessibility, where Skin Shuffle's button now stands. When that place is
   taken, it goes where it was.
 - **Packed Packs 2.5.x:** profile descriptions are translated with it too (the module was limited to 2.4.x), and
