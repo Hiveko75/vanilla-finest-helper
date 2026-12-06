@@ -147,7 +147,9 @@ public class SetupModule implements ClientModInitializer {
      * The settings icon, right after Minecraft's own icons in their row (title screen: friends, language,
      * accessibility; pause screen: feedback, bugs, friends, reporting) and before the icons other mods
      * added; the row is then centred again. When the row also holds normal buttons (older layouts, where
-     * Accessibility sits next to Quit Game), the icon only goes after the last icon and nothing is moved.
+     * Accessibility sits next to Quit Game), the icon goes above Accessibility, beside the button over
+     * that row (see {@link #aboveAnchor}); when that place is taken, after the last button of the row.
+     * Nothing else is moved.
      * Buttons at the same height that stand apart from the row (Flashback's recording buttons beside the
      * pause menu) are not part of it and stay where they are. Returns the row when it holds only icons (it
      * is then stretched between the menu's edges, see {@link IconRow}), otherwise null.
@@ -170,6 +172,31 @@ public class SetupModule implements ClientModInitializer {
         while (from > 0 && level.get(from).getX() - level.get(from - 1).getRight() <= ROW_GAP) from--;
         while (to < level.size() - 1 && level.get(to + 1).getX() - level.get(to).getRight() <= ROW_GAP) to++;
         return new ArrayList<>(level.subList(from, to + 1));
+    }
+
+    /**
+     * Older layouts, where the anchor (Accessibility) stands right of Quit Game: the place in the anchor's
+     * column beside the nearest button above that ends at the menu's right edge (on the packs' title
+     * screens, the Gallery button), as {x, y}; null when the anchor is not right of the menu, there is no
+     * such button, or something already stands there.
+     */
+    private static int[] aboveAnchor(List<AbstractWidget> widgets, List<AbstractWidget> row, AbstractWidget anchor) {
+        int menuRight = Integer.MIN_VALUE;
+        for (AbstractWidget w : row) if (w.getWidth() > 20) menuRight = Math.max(menuRight, w.getRight());
+        if (menuRight == Integer.MIN_VALUE || anchor.getX() < menuRight) return null;
+        AbstractWidget beside = null;
+        for (AbstractWidget w : widgets) {
+            if (!w.visible || w.getHeight() != 20 || w.getWidth() <= 20) continue;
+            if (w.getY() >= anchor.getY() || Math.abs(w.getRight() - menuRight) > 1) continue;
+            if (beside == null || w.getY() > beside.getY()) beside = w;
+        }
+        if (beside == null) return null;
+        int x = anchor.getX(), y = beside.getY();
+        for (AbstractWidget w : widgets) {
+            if (!w.visible) continue;
+            if (w.getX() < x + 20 && w.getRight() > x && w.getY() < y + 20 && w.getY() + w.getHeight() > y) return null;
+        }
+        return new int[] {x, y};
     }
 
     private static List<AbstractWidget> addIcon(Screen screen) {
@@ -196,6 +223,12 @@ public class SetupModule implements ClientModInitializer {
             boolean iconsOnly = row.stream().allMatch(w -> w.getWidth() == 20);
             int ax = anchor.getX();
             if (!iconsOnly) {
+                int[] above = aboveAnchor(widgets, row, anchor);
+                if (above != null) {
+                    icon.setPosition(above[0], above[1]);
+                    widgets.add(icon);
+                    return null;
+                }
                 int right = ax + 20;
                 for (AbstractWidget w : row) right = Math.max(right, w.getRight());
                 icon.setPosition(right + 4 + 20 <= screen.width ? right + 4 : ax - 24, rowY);

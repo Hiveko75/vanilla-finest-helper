@@ -84,6 +84,10 @@ final class Look {
         String id = fileName.substring(0, fileName.length() - ".profile.json".length());
         JsonObject json = readJson(file);
         if (json == null) return null;
+        // Packed Packs 2.5: an archived profile stays as a file marked inactive and is not offered any more
+        JsonElement inactive = json.get("inactive");
+        if (inactive != null && inactive.isJsonPrimitive() && inactive.getAsJsonPrimitive().isBoolean()
+                && inactive.getAsBoolean()) return null;
         String name = json.has("name") ? json.get("name").getAsString() : id;
         String description = json.has("description") ? json.get("description").getAsString() : "";
         List<String> packs = new ArrayList<>();

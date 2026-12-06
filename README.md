@@ -57,7 +57,7 @@ without a rule, such as ones added by hand, keep their own description.
 ## Packed Packs profile descriptions (all versions)
 
 Packed Packs keeps one description per resource or data pack profile, in one language. With Packed Packs
-2.4.x installed, the profile list's tooltip (and the setup screen's Style tooltip) shows each line in the
+2.4.x or 2.5.x installed, the profile list's tooltip (and the setup screen's Style tooltip) shows each line in the
 game's language when `<lang>.json` has a `"profile.descriptions"` object that maps the English line to the
 translation. The profile files and Packed Packs' edit form keep the English text, so it is never saved
 translated.
