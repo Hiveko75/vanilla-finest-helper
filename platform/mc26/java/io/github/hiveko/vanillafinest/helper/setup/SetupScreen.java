@@ -25,7 +25,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
-import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -43,7 +42,8 @@ import net.minecraft.util.FormattedCharSequence;
  * tooltips. When the window is too small the panel shrinks and the step's content scrolls.
  *
  * <p>Minecraft's own controls (languages, mouse, key bindings, graphics API, render distance, GUI scale)
- * apply at once, as in Options. Voxy, the folders and the look are applied with ✔ on the last step.
+ * apply at once, as in Options. Voxy, the two picture switches (cbbg, Salt's Anti Aliasing), the folders and
+ * the look are applied with ✔ on the last step.
  */
 public class SetupScreen extends Screen {
     private static final int BULLET_W = 8;
@@ -61,6 +61,9 @@ public class SetupScreen extends Screen {
     private boolean loaded;
     private Boolean voxyOn;
     private boolean voxyInitial;
+    /** Picture without shaders: cbbg ("Smooth Gradients") and Salt's FXAA ("Smooth Edges"); null when absent. */
+    private Boolean gradientsOn, edgesOn;
+    private boolean gradientsInitial, edgesInitial;
     private final List<Row> rows = new ArrayList<>();
     private final Map<Row, String> folders = new EnumMap<>(Row.class);
     private final Map<Row, String> foldersInitial = new EnumMap<>(Row.class);
@@ -109,6 +112,14 @@ public class SetupScreen extends Screen {
         if (Integrations.voxyInstalled()) {
             voxyInitial = Integrations.voxyEnabled();
             voxyOn = voxyInitial;
+        }
+        if (Integrations.Cbbg.available()) {
+            gradientsInitial = Integrations.Cbbg.on();
+            gradientsOn = gradientsInitial;
+        }
+        if (Integrations.Salt.available()) {
+            edgesInitial = Integrations.Salt.on();
+            edgesOn = edgesInitial;
         }
         for (Row row : Row.values()) {
             if (!FolderSetup.available(row)) continue;
@@ -377,32 +388,34 @@ public class SetupScreen extends Screen {
         int col2 = innerX + colW + 8;
         final int head = 9, afterHead = 5, row = 20, gap = 4, afterHint = 5;
 
-        String hint2 = SetupTexts.format("settings.graphics.hint");
+        Integer voxyChunks = Integrations.voxyViewChunks();
+        String hint2 = voxyOn == null ? SetupTexts.format("settings.graphics.hint.novoxy")
+                : SetupTexts.format("settings.graphics.hint", voxyChunks != null ? voxyChunks : "?");
         List<FormattedCharSequence> hintLines2 = wrap(hint2, innerW);
+        boolean picture = gradientsOn != null || edgesOn != null;
+        List<FormattedCharSequence> pictureLines = picture ? wrap(SetupTexts.format("settings.picture.hint"), innerW) : List.of();
 
-        // Box A has the keyboard map hint between its rows when Keycaps is there.
+        // Box A: the keyboard map hint (when Keycaps is there), then mouse sensitivity and the keys.
         boolean keycaps = Integrations.keycaps();
         List<FormattedCharSequence> keymapLines = keycaps ? wrap(SetupTexts.format("settings.keymap.hint"), innerW) : List.of();
-        int keymapH = keymapLines.isEmpty() ? gap : afterHint + linesHeight(keymapLines) + afterHint;
+        int keymapH = keymapLines.isEmpty() ? 0 : linesHeight(keymapLines) + afterHint;
 
-        // Both boxes are equally tall; each one's content (fixed gaps, as in Minecraft's menus) is centred in it.
-        int contentA = head + afterHead + row + keymapH + row;
-        int contentB = head + afterHead + linesHeight(hintLines2) + afterHint + 2 * row + gap;
-        int boxH = Math.max(Math.max(contentA, contentB) + 10, (ch - 6) / 2);
-        contentNeeded = boxH * 2 + 6;
+        // Box A is as tall as its content; Graphics takes the rest. Each box's content (fixed gaps, as in
+        // Minecraft's menus) is centred in it.
+        int contentA = head + afterHead + keymapH + row;
+        int pictureH = picture ? 2 * afterHint + linesHeight(pictureLines) + afterHint + row : 0;
+        int contentB = head + afterHead + linesHeight(hintLines2) + afterHint + 2 * row + gap + pictureH;
+        int boxA = contentA + 12;
+        int boxB = Math.max(contentB + 12, ch - 6 - boxA);
+        contentNeeded = boxA + 6 + boxB;
 
-        // box A: Sound & Controls
+        // box A: Controls
         int ya = top();
-        paintBox(cx, ya, cw, boxH);
-        int y = ya + (boxH - contentA) / 2;
+        paintBox(cx, ya, cw, boxA);
+        int y = ya + (boxA - contentA) / 2;
         paintLines(List.of(text("settings.section.controls").getVisualOrderText()), innerX, y, YELLOW);
         y += head + afterHead;
-        add(minecraft.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER)
-                .createButton(minecraft.options, innerX, y, colW));
-        button(Component.translatable("options.sounds"), col2, y, colW,
-                btn -> Compat.setScreen(new SoundOptionsScreen(this, minecraft.options)));
-        y += row;
-        if (!keymapLines.isEmpty()) paintLines(keymapLines, innerX, y + afterHint, HINT);
+        if (!keymapLines.isEmpty()) paintLines(keymapLines, innerX, y, HINT);
         y += keymapH;
         add(new SensitivitySlider(innerX, y, colW));
         if (keycaps) {
@@ -417,9 +430,9 @@ public class SetupScreen extends Screen {
         }
 
         // box B: Graphics, the hint first so it is read before the buttons
-        int yb = top() + boxH + 6;
-        paintBox(cx, yb, cw, boxH);
-        y = yb + (boxH - contentB) / 2;
+        int yb = top() + boxA + 6;
+        paintBox(cx, yb, cw, boxB);
+        y = yb + (boxB - contentB) / 2;
         paintLines(List.of(text("settings.section.graphics").getVisualOrderText()), innerX, y, YELLOW);
         y += head + afterHead;
         paintLines(hintLines2, innerX, y, HINT);
@@ -442,9 +455,30 @@ public class SetupScreen extends Screen {
         add(new GuiScaleSlider(innerX, y, colW));
         if (voxyOn != null && voxyOn && !vulkan) {
             LockedRenderDistance rd = add(new LockedRenderDistance(col2, y, colW));
-            rd.setTooltip(Tooltip.create(text("settings.renderdistance.locked")));
+            rd.setTooltip(Tooltip.create(Component.literal(SetupTexts.format("settings.renderdistance.locked",
+                    voxyChunks != null ? voxyChunks : "?"))));
         } else {
             add(minecraft.options.renderDistance().createButton(minecraft.options, col2, y, colW));
+        }
+        if (!picture) return;
+
+        // Picture without shaders: cbbg and Salt's FXAA, applied with ✔ like Voxy. A missing one leaves its place empty.
+        y += row + 2 * afterHint;
+        paintLines(pictureLines, innerX, y, HINT);
+        y += linesHeight(pictureLines) + afterHint;
+        if (gradientsOn != null) {
+            button(Component.literal(SetupTexts.format("settings.gradients", SetupTexts.get(gradientsOn ? "on" : "off"))),
+                    innerX, y, colW, btn -> {
+                        gradientsOn = !gradientsOn;
+                        rebuildWidgets();
+                    }).setTooltip(Tooltip.create(text("settings.gradients.tooltip")));
+        }
+        if (edgesOn != null) {
+            button(Component.literal(SetupTexts.format("settings.edges", SetupTexts.get(edgesOn ? "on" : "off"))),
+                    col2, y, colW, btn -> {
+                        edgesOn = !edgesOn;
+                        rebuildWidgets();
+                    }).setTooltip(Tooltip.create(text("settings.edges.tooltip")));
         }
     }
 
@@ -867,6 +901,12 @@ public class SetupScreen extends Screen {
                 : SetupTexts.format(voxyOn ? "ready.voxy.on" : "ready.voxy.off");
         int rd = voxyOn != null && voxyOn ? 16 : minecraft.options.renderDistance().get();
         lines.add(new String[]{"ready.graphics", SetupTexts.format("ready.graphics.value", api, voxy, rd)});
+        if (gradientsOn != null || edgesOn != null) {
+            List<String> parts = new ArrayList<>();
+            if (gradientsOn != null) parts.add(SetupTexts.format(gradientsOn ? "ready.gradients.on" : "ready.gradients.off"));
+            if (edgesOn != null) parts.add(SetupTexts.format(edgesOn ? "ready.edges.on" : "ready.edges.off"));
+            lines.add(new String[]{"ready.picture", String.join(" · ", parts)});
+        }
         lines.add(new String[]{"ready.guiscale", GuiScale.automatic()
                 ? SetupTexts.format("ready.guiscale.auto", GuiScale.automaticScaleNow())
                 : String.valueOf(minecraft.options.guiScale().get())});
@@ -919,6 +959,8 @@ public class SetupScreen extends Screen {
     private void applyAndClose() {
         if (voxyOn != null && voxyOn != voxyInitial) Integrations.setVoxyEnabled(voxyOn);
         if (voxyOn != null && voxyOn && !Integrations.runningOnVulkan()) minecraft.options.renderDistance().set(16);
+        if (gradientsOn != null && gradientsOn != gradientsInitial) Integrations.Cbbg.set(gradientsOn);
+        if (edgesOn != null && edgesOn != edgesInitial) Integrations.Salt.set(edgesOn);
         for (Row row : rows) {
             if (!Objects.equals(folders.get(row), foldersInitial.get(row))) FolderSetup.write(row, folders.get(row));
         }

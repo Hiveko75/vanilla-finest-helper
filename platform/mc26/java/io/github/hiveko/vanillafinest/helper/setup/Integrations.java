@@ -220,6 +220,164 @@ final class Integrations {
     }
 
     /**
+     * How far Voxy draws, in chunks, as its own settings page shows it: its setting
+     * ({@code sectionRenderDistance}, in top-level sections) times 32. Voxy 0.2.20 shows it as
+     * round(setting × 16) × 2, older versions as setting × 32; both give 120 for the packs' 3.75.
+     * Null without Voxy or when the setting cannot be read.
+     */
+    static Integer voxyViewChunks() {
+        Object config = voxyConfig();
+        if (config == null) return null;
+        try {
+            Object v = config.getClass().getField("sectionRenderDistance").get(config);
+            return v instanceof Number n ? Math.round(n.floatValue() * 16) * 2 : null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * cbbg (more colour depth, dithered down at the end), its own on/off setting. Only CbbgClient keeps its
+     * name in cbbg's jars; the settings class and its mode type are renamed. So they are found by their shape:
+     * the mode type is what {@code CbbgClient.getEffectiveMode()} returns, the settings class is the class it
+     * is nested in, and on it the one static method that takes a mode and returns nothing sets and saves it
+     * (what cbbg's own screen and its {@code /cbbg mode} command call), the static method without arguments
+     * that returns the settings is {@code get()}, and the instance method that returns a mode is the saved
+     * mode. The mode values are told apart by the name cbbg writes into cbbg.json ("enabled", "disabled",
+     * "demo"). Checked in cbbg 1.5.0 for 26.3, 26.2, 26.1, 1.21.11 and 1.21.1. cbbg compares the mode with
+     * the last frame's at the start of every frame and rebuilds the game's main image when it changed, so a
+     * change shows on the next frame, with no restart. While a shader pack is on, cbbg stays off by itself.
+     */
+    static final class Cbbg {
+        private static boolean looked;
+        private static Method get, mode, setMode;
+        private static Object enabled, disabled;
+
+        private static boolean find() {
+            if (looked) return setMode != null;
+            looked = true;
+            if (!loaded("cbbg")) return false;
+            try {
+                Class<?> client = Class.forName("com.qb20nh.cbbg.CbbgClient");
+                Class<?> modeType = client.getMethod("getEffectiveMode").getReturnType();
+                Class<?> config = modeType.getEnclosingClass();
+                if (config == null || !modeType.isEnum()) return false;
+                Method name = null;
+                for (Method m : modeType.getDeclaredMethods()) {
+                    if (m.getParameterCount() == 0 && m.getReturnType() == String.class
+                            && !java.lang.reflect.Modifier.isStatic(m.getModifiers())
+                            && !m.getName().equals("toString") && !m.getName().equals("name")) name = m;
+                }
+                if (name == null) return false;
+                name.setAccessible(true);
+                for (Object c : modeType.getEnumConstants()) {
+                    Object n = name.invoke(c);
+                    if ("enabled".equals(n)) enabled = c;
+                    if ("disabled".equals(n)) disabled = c;
+                }
+                Method g = null, m0 = null, s = null;
+                for (Method m : config.getDeclaredMethods()) {
+                    boolean isStatic = java.lang.reflect.Modifier.isStatic(m.getModifiers());
+                    Class<?>[] p = m.getParameterTypes();
+                    if (isStatic && p.length == 0 && m.getReturnType() == config) g = m;
+                    else if (!isStatic && p.length == 0 && m.getReturnType() == modeType) m0 = m;
+                    else if (isStatic && p.length == 1 && p[0] == modeType && m.getReturnType() == void.class) {
+                        if (s != null) return false; // more than one: not the shape this was checked against
+                        s = m;
+                    }
+                }
+                if (g == null || m0 == null || s == null || enabled == null || disabled == null) return false;
+                g.setAccessible(true);
+                m0.setAccessible(true);
+                s.setAccessible(true);
+                get = g;
+                mode = m0;
+                setMode = s;
+                return true;
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                LOGGER.warn("Setup screen: cbbg's settings could not be found ({})", e.toString());
+                return false;
+            }
+        }
+
+        static boolean available() {
+            return find();
+        }
+
+        /** The saved setting: on unless it is "disabled" (the split-screen demo counts as on). */
+        static boolean on() {
+            if (!find()) return false;
+            try {
+                return mode.invoke(get.invoke(null)) != disabled;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return false;
+            }
+        }
+
+        static void set(boolean on) {
+            if (!find()) return;
+            try {
+                setMode.invoke(null, on ? enabled : disabled);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOGGER.warn("Setup screen: cannot switch cbbg {} ({})", on ? "on" : "off", e.toString());
+            }
+        }
+    }
+
+    /**
+     * Salt's Anti Aliasing, the Vanilla Finest builds only (version with "+opengl" or "+vf": FXAA or Off,
+     * rounding noise for cbbg, off while a shader pack is on). Salt's original builds in the older packs
+     * have all their modes and no rounding noise, so they get no switch here. On or off goes through
+     * {@code SaltsAntiAliasingClient.runtimeOrNull().setMode(...)}, as Salt's own mode key does: saved at
+     * once and used from the next frame.
+     */
+    static final class Salt {
+        private static final String ID = "salts_anti_aliasing";
+
+        static boolean available() {
+            if (!loaded(ID)) return false;
+            String v = FabricLoader.getInstance().getModContainer(ID)
+                    .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
+            return (v.contains("+opengl") || v.contains("+vf")) && runtime() != null;
+        }
+
+        private static Object runtime() {
+            try {
+                return Class.forName("org.betterLostItems.salts_anti_aliasing.client.SaltsAntiAliasingClient")
+                        .getMethod("runtimeOrNull").invoke(null);
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                return null;
+            }
+        }
+
+        /** True when the saved mode is not Off (these builds run any other mode as FXAA). */
+        static boolean on() {
+            Object rt = runtime();
+            if (rt == null) return false;
+            try {
+                Object m = rt.getClass().getMethod("activeMode").invoke(rt);
+                return m instanceof Enum<?> e && !e.name().equals("OFF");
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return false;
+            }
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        static void set(boolean on) {
+            Object rt = runtime();
+            if (rt == null) return;
+            try {
+                Method active = rt.getClass().getMethod("activeMode");
+                Class<? extends Enum> type = (Class<? extends Enum>) active.getReturnType();
+                Object value = Enum.valueOf(type, on ? "FXAA" : "OFF");
+                rt.getClass().getMethod("setMode", type).invoke(rt, value);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOGGER.warn("Setup screen: cannot switch Salt's Anti Aliasing {} ({})", on ? "on" : "off", e.toString());
+            }
+        }
+    }
+
+    /**
      * Stops Voxy's renderer: Voxy 0.2.18 and newer keep it behind IVoxyRenderSystemHolder; older ones
      * (0.2.16 on 1.21.11) on the level renderer through IGetVoxyRenderSystem.
      */

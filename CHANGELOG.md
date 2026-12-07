@@ -17,10 +17,13 @@ published) also held the fixes for the packs' mods; those moved to Vanilla Fines
     the example ("Menus and texts use English, the language on top of the list. Inventory search also in
     Hungarian ("Stone", "Kő")."). A line of the welcome text that starts with `{mod:id}` (also after "- " or
     "> ") is shown only when that mod is loaded; `{mod:a|b}` shows it when one of them is.
-  - **Basic Settings:** "Sound & Controls" (Master Volume, Music & Sounds… for Minecraft's full sound screen,
-    a short text about the keyboard map, Mouse Sensitivity, Keyboard Map… with Keycaps or Key Bindings…
-    without it) and "Graphics" (the hint first, then graphics API, Voxy on/off, GUI scale and render
-    distance). GUI Scale hint: "drag it to the far left for Automatic, otherwise it is set to a fixed size".
+  - **Basic Settings:** "Controls" (a short text about the keyboard map, Mouse Sensitivity, Keyboard Map… with
+    Keycaps or Key Bindings… without it) and "Graphics", which takes the rest of the page (the hint first, then
+    graphics API, Voxy on/off, GUI scale and render distance). The hint and the render distance tooltip give
+    Voxy's view distance in chunks from Voxy's own setting (120 in the packs): the game draws 16 chunks, Voxy
+    the land beyond. Under them "Better picture when playing without shaders": **Smooth Gradients** (cbbg on
+    or off) and **Smooth Edges** (FXAA of the Vanilla Finest builds of Salt's Anti Aliasing on or off), each
+    shown only when that mod is installed, applied with ✔ and listed on the last page. GUI Scale hint: "drag it to the far left for Automatic, otherwise it is set to a fixed size".
   - **Home Folders:** Modpack / Minecraft / Desktop / Documents, or one folder at a time, written into each
     mod's own setting. The preset tooltips name the files that go there, only for the installed mods
     ("Screenshots, Litematica schematics, Flashback replays and Axiom blueprints are saved in…"), and say

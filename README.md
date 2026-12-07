@@ -15,9 +15,11 @@ screens, and from Mod Menu's Configure button.
   panel of 430×262 GUI pixels with Minecraft's own buttons, sliders, font and tooltips (so resource packs
   and Enhanced Tooltips style it). On small windows the panel shrinks and the step scrolls.
 - Minecraft's own settings (languages, mouse, key bindings, graphics API, render distance, GUI scale)
-  apply at once, as in Options. Voxy, the folders and the look are applied with ✔.
+  apply at once, as in Options. Voxy, the two picture switches, the folders and the look are applied with ✔.
 - Every other mod is optional and reached by name: Language Reload (several languages), Multi Key
-  Bindings (profile name), Keycaps (Keyboard Map), Voxy, Iris, Iris Shader Folder, Packed Packs
+  Bindings (profile name), Keycaps (Keyboard Map), Voxy, cbbg (Smooth Gradients; its settings class is
+  found by its shape, since cbbg's jars rename it), Salt's Anti Aliasing (Smooth Edges, only the Vanilla
+  Finest builds with "+opengl" or "+vf" in the version), Iris, Iris Shader Folder, Packed Packs
   (profiles), Screenshot Gallery, Litematica, Flashback (Settings), Axiom, EaseGUI (animations kept off
   this screen).
 - Texts: `assets/vanilla-finest-helper/setup/<language>.json` in the jar (English and Hungarian); a file
