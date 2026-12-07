@@ -10,6 +10,10 @@ on:
         description: 'Release tag (empty = mod_version from gradle.properties)'
         required: false
         default: ''
+      replace:
+        description: Replace the release if this tag already has one
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -50,4 +54,8 @@ jobs:
           # Notes: the "## <version>" section of CHANGELOG.md
           awk -v v="$VERSION" '/^## /{f = (index($0, "## " v " ") == 1 || $0 == "## " v)} f' CHANGELOG.md | tail -n +2 > notes.md
           [ -s notes.md ] || { echo "No CHANGELOG section for $VERSION"; exit 1; }
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "${{ inputs.replace }}" != "true" ]; then echo "release $TAG exists"; exit 1; fi
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
           gh release create "$TAG" dist/*.jar --target "$GITHUB_SHA" --title "Vanilla Finest Helper $TAG" --notes-file notes.md
