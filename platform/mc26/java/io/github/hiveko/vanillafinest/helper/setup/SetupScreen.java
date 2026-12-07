@@ -386,37 +386,38 @@ public class SetupScreen extends Screen {
         int innerX = cx + 7, innerW = cw - 14;
         int colW = (innerW - 8) / 2;
         int col2 = innerX + colW + 8;
-        final int head = 9, afterHead = 5, row = 20, gap = 4, afterHint = 5;
+        final int row = 20, gap = 4, afterText = 3, beforePicture = 6, pad = 8;
 
+        // The two numbers in the Graphics text come from the settings: Voxy's distance from Voxy's own setting,
+        // the game's from the render distance option (16 when Voxy is switched on here, which ✔ then sets).
         Integer voxyChunks = Integrations.voxyViewChunks();
+        int gameChunks = gameRenderDistance();
         String hint2 = voxyOn == null ? SetupTexts.format("settings.graphics.hint.novoxy")
-                : SetupTexts.format("settings.graphics.hint", voxyChunks != null ? voxyChunks : "?");
-        List<FormattedCharSequence> hintLines2 = wrap(hint2, innerW);
+                : SetupTexts.format("settings.graphics.hint", voxyChunks != null ? voxyChunks : "?", gameChunks);
+        // Each box's title starts its text, in yellow ("Graphics: Vulkan is faster…"), to save a line.
+        List<FormattedCharSequence> hintLines2 = wrap(titled("settings.section.graphics", hint2), innerW);
         boolean picture = gradientsOn != null || edgesOn != null;
         List<FormattedCharSequence> pictureLines = picture ? wrap(SetupTexts.format("settings.picture.hint"), innerW) : List.of();
 
-        // Box A: the keyboard map hint (when Keycaps is there), then mouse sensitivity and the keys.
+        // Box A: the title with the keyboard map hint (when Keycaps is there), then mouse sensitivity and the keys.
         boolean keycaps = Integrations.keycaps();
-        List<FormattedCharSequence> keymapLines = keycaps ? wrap(SetupTexts.format("settings.keymap.hint"), innerW) : List.of();
-        int keymapH = keymapLines.isEmpty() ? 0 : linesHeight(keymapLines) + afterHint;
+        List<FormattedCharSequence> linesA = wrap(keycaps ? titled("settings.section.controls", SetupTexts.format("settings.keymap.hint"))
+                : titled("settings.section.controls", ""), innerW);
 
-        // Box A is as tall as its content; Graphics takes the rest. Each box's content (fixed gaps, as in
-        // Minecraft's menus) is centred in it.
-        int contentA = head + afterHead + keymapH + row;
-        int pictureH = picture ? 2 * afterHint + linesHeight(pictureLines) + afterHint + row : 0;
-        int contentB = head + afterHead + linesHeight(hintLines2) + afterHint + 2 * row + gap + pictureH;
-        int boxA = contentA + 12;
-        int boxB = Math.max(contentB + 12, ch - 6 - boxA);
+        // Box A is as tall as its content; Graphics takes the rest. Each box's content is centred in it.
+        int contentA = linesHeight(linesA) + afterText + row;
+        int pictureH = picture ? beforePicture + linesHeight(pictureLines) + afterText + row : 0;
+        int contentB = linesHeight(hintLines2) + afterText + 2 * row + gap + pictureH;
+        int boxA = contentA + 2 * pad;
+        int boxB = Math.max(contentB + 2 * pad, ch - 6 - boxA);
         contentNeeded = boxA + 6 + boxB;
 
         // box A: Controls
         int ya = top();
         paintBox(cx, ya, cw, boxA);
         int y = ya + (boxA - contentA) / 2;
-        paintLines(List.of(text("settings.section.controls").getVisualOrderText()), innerX, y, YELLOW);
-        y += head + afterHead;
-        if (!keymapLines.isEmpty()) paintLines(keymapLines, innerX, y, HINT);
-        y += keymapH;
+        paintLines(linesA, innerX, y, HINT);
+        y += linesHeight(linesA) + afterText;
         add(new SensitivitySlider(innerX, y, colW));
         if (keycaps) {
             button(text("settings.keymap"), col2, y, colW, btn -> Integrations.openKeycaps(this))
@@ -429,14 +430,12 @@ public class SetupScreen extends Screen {
             button(keysLabel, col2, y, colW, btn -> Compat.setScreen(new KeyBindsScreen(this, minecraft.options)));
         }
 
-        // box B: Graphics, the hint first so it is read before the buttons
+        // box B: Graphics, the text first so it is read before the buttons
         int yb = top() + boxA + 6;
         paintBox(cx, yb, cw, boxB);
         y = yb + (boxB - contentB) / 2;
-        paintLines(List.of(text("settings.section.graphics").getVisualOrderText()), innerX, y, YELLOW);
-        y += head + afterHead;
         paintLines(hintLines2, innerX, y, HINT);
-        y += linesHeight(hintLines2) + afterHint;
+        y += linesHeight(hintLines2) + afterText;
         add(Compat.graphicsApiButton(minecraft.options, innerX, y, colW));
         boolean vulkan = Integrations.runningOnVulkan();
         if (voxyOn != null) {
@@ -454,18 +453,18 @@ public class SetupScreen extends Screen {
         y += row + gap;
         add(new GuiScaleSlider(innerX, y, colW));
         if (voxyOn != null && voxyOn && !vulkan) {
-            LockedRenderDistance rd = add(new LockedRenderDistance(col2, y, colW));
+            LockedRenderDistance rd = add(new LockedRenderDistance(col2, y, colW, gameChunks));
             rd.setTooltip(Tooltip.create(Component.literal(SetupTexts.format("settings.renderdistance.locked",
-                    voxyChunks != null ? voxyChunks : "?"))));
+                    voxyChunks != null ? voxyChunks : "?", gameChunks))));
         } else {
             add(minecraft.options.renderDistance().createButton(minecraft.options, col2, y, colW));
         }
         if (!picture) return;
 
         // Picture without shaders: cbbg and Salt's FXAA, applied with ✔ like Voxy. A missing one leaves its place empty.
-        y += row + 2 * afterHint;
+        y += row + beforePicture;
         paintLines(pictureLines, innerX, y, HINT);
-        y += linesHeight(pictureLines) + afterHint;
+        y += linesHeight(pictureLines) + afterText;
         if (gradientsOn != null) {
             button(Component.literal(SetupTexts.format("settings.gradients", SetupTexts.get(gradientsOn ? "on" : "off"))),
                     innerX, y, colW, btn -> {
@@ -480,6 +479,22 @@ public class SetupScreen extends Screen {
                         rebuildWidgets();
                     }).setTooltip(Tooltip.create(text("settings.edges.tooltip")));
         }
+    }
+
+    /** A box's title in yellow, then its text in the hint colour on the same line ("Graphics: …"). */
+    private static String titled(String titleKey, String text) {
+        String title = SetupTexts.format(titleKey);
+        return text.isEmpty() ? "§e" + title : "§e" + title + ":§r " + text;
+    }
+
+    /**
+     * The game's own render distance as the page shows it: the option's value, or 16 when Voxy is switched on
+     * on this screen (✔ then sets 16, the distance Voxy is made for). With Voxy already on, the player's own
+     * value stays and is only shown.
+     */
+    private int gameRenderDistance() {
+        if (voxyOn != null && voxyOn && !voxyInitial) return LockedRenderDistance.WITH_VOXY;
+        return minecraft.options.renderDistance().get();
     }
 
     /**
@@ -520,26 +535,24 @@ public class SetupScreen extends Screen {
     }
 
     /**
-     * The render distance slider while Voxy is on: Minecraft's slider, greyed out at 16 chunks (Voxy draws the
-     * land beyond it), with Minecraft's own label.
+     * The render distance slider while Voxy is on: Minecraft's slider, greyed out at the game's distance (Voxy
+     * draws the land beyond it), with Minecraft's own label. Not changed here: with Voxy the pack recommends 16.
      */
-    private final class LockedRenderDistance extends AbstractSliderButton {
-        static final int CHUNKS = 16;
+    private static final class LockedRenderDistance extends AbstractSliderButton {
+        static final int WITH_VOXY = 16;
+        private final int chunks;
 
-        LockedRenderDistance(int x, int y, int w) {
-            super(x, y, w, 20, Component.empty(), position());
+        LockedRenderDistance(int x, int y, int w, int chunks) {
+            super(x, y, w, 20, Component.empty(), Compat.renderDistancePosition(net.minecraft.client.Minecraft.getInstance().options, chunks));
+            this.chunks = chunks;
             active = false;
             updateMessage();
-        }
-
-        private static double position() {
-            return Compat.renderDistancePosition(net.minecraft.client.Minecraft.getInstance().options, CHUNKS);
         }
 
         @Override
         protected void updateMessage() {
             setMessage(net.minecraft.client.Options.genericValueLabel(Component.translatable("options.renderDistance"),
-                    Component.translatable("options.chunks", CHUNKS)));
+                    Component.translatable("options.chunks", chunks)));
         }
 
         @Override
@@ -899,7 +912,7 @@ public class SetupScreen extends Screen {
         String api = Compat.graphicsApiName(minecraft.options);
         String voxy = voxyOn == null ? SetupTexts.format("ready.voxy.missing")
                 : SetupTexts.format(voxyOn ? "ready.voxy.on" : "ready.voxy.off");
-        int rd = voxyOn != null && voxyOn ? 16 : minecraft.options.renderDistance().get();
+        int rd = gameRenderDistance();
         lines.add(new String[]{"ready.graphics", SetupTexts.format("ready.graphics.value", api, voxy, rd)});
         if (gradientsOn != null || edgesOn != null) {
             List<String> parts = new ArrayList<>();
@@ -958,7 +971,10 @@ public class SetupScreen extends Screen {
 
     private void applyAndClose() {
         if (voxyOn != null && voxyOn != voxyInitial) Integrations.setVoxyEnabled(voxyOn);
-        if (voxyOn != null && voxyOn && !Integrations.runningOnVulkan()) minecraft.options.renderDistance().set(16);
+        // Switching Voxy on here sets the game's distance Voxy is made for; with Voxy already on, the player's stays.
+        if (voxyOn != null && voxyOn && !voxyInitial && !Integrations.runningOnVulkan()) {
+            minecraft.options.renderDistance().set(LockedRenderDistance.WITH_VOXY);
+        }
         if (gradientsOn != null && gradientsOn != gradientsInitial) Integrations.Cbbg.set(gradientsOn);
         if (edgesOn != null && edgesOn != edgesInitial) Integrations.Salt.set(edgesOn);
         for (Row row : rows) {

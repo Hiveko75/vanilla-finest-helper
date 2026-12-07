@@ -17,11 +17,12 @@ published) also held the fixes for the packs' mods; those moved to Vanilla Fines
     the example ("Menus and texts use English, the language on top of the list. Inventory search also in
     Hungarian ("Stone", "Kő")."). A line of the welcome text that starts with `{mod:id}` (also after "- " or
     "> ") is shown only when that mod is loaded; `{mod:a|b}` shows it when one of them is.
-  - **Basic Settings:** "Controls" (a short text about the keyboard map, Mouse Sensitivity, Keyboard Map… with
-    Keycaps or Key Bindings… without it) and "Graphics", which takes the rest of the page (the hint first, then
-    graphics API, Voxy on/off, GUI scale and render distance). The hint and the render distance tooltip give
-    Voxy's view distance in chunks from Voxy's own setting (120 in the packs): the game draws 16 chunks, Voxy
-    the land beyond. Under them "Better picture when playing without shaders": **Smooth Gradients** (cbbg on
+  - **Basic Settings,** fits without scrolling (each box's title in yellow starts its text): "Controls" (a short
+    text about the keyboard map, Mouse Sensitivity, Keyboard Map… with Keycaps or Key Bindings… without it) and
+    "Graphics", which takes the rest of the page (the text first, then graphics API, Voxy on/off, GUI scale and
+    render distance). The text and the render distance tooltip take both distances from the settings: Voxy's
+    from Voxy's own (120 chunks in the packs), the game's from its render distance. With Voxy on, the render
+    distance is shown greyed out; switching Voxy on here sets it to 16, with Voxy already on it stays as it is. Under them "Better picture when playing without shaders": **Smooth Gradients** (cbbg on
     or off) and **Smooth Edges** (FXAA of the Vanilla Finest builds of Salt's Anti Aliasing on or off), each
     shown only when that mod is installed, applied with ✔ and listed on the last page. GUI Scale hint: "drag it to the far left for Automatic, otherwise it is set to a fixed size".
   - **Home Folders:** Modpack / Minecraft / Desktop / Documents, or one folder at a time, written into each

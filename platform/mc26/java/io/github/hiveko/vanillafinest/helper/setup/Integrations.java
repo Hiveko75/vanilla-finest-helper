@@ -243,8 +243,8 @@ final class Integrations {
      * is nested in, and on it the one static method that takes a mode and returns nothing sets and saves it
      * (what cbbg's own screen and its {@code /cbbg mode} command call), the static method without arguments
      * that returns the settings is {@code get()}, and the instance method that returns a mode is the saved
-     * mode. The mode values are told apart by the name cbbg writes into cbbg.json ("enabled", "disabled",
-     * "demo"). Checked in cbbg 1.5.0 for 26.3, 26.2, 26.1, 1.21.11 and 1.21.1. cbbg compares the mode with
+     * mode. The mode values are its static fields of its own type, told apart by the name cbbg writes into
+     * cbbg.json ("enabled", "disabled", "demo"). Checked in cbbg 1.5.0 for 26.3, 26.2, 26.1, 1.21.11 and 1.21.1. cbbg compares the mode with
      * the last frame's at the start of every frame and rebuilds the game's main image when it changed, so a
      * change shows on the next frame, with no restart. While a shader pack is on, cbbg stays off by itself.
      */
@@ -270,7 +270,12 @@ final class Integrations {
                 }
                 if (name == null) return false;
                 name.setAccessible(true);
-                for (Object c : modeType.getEnumConstants()) {
+                // The mode values: its static fields of its own type. Not getEnumConstants(): that calls the type's
+                // values() method by name, and the renaming in cbbg's jars renamed it too (seen on 26.3: null).
+                for (Field f : modeType.getDeclaredFields()) {
+                    if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != modeType) continue;
+                    f.setAccessible(true);
+                    Object c = f.get(null);
                     Object n = name.invoke(c);
                     if ("enabled".equals(n)) enabled = c;
                     if ("disabled".equals(n)) disabled = c;
