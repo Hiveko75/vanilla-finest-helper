@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **Settings icon on the older title screens (Accessibility next to Quit Game, as in the 26.1.2 and 1.21.11
-  packs):** the icon now stands above the Accessibility icon, beside the button over that row (in the packs: next
-  to Gallery). It used to go right of Accessibility, where Skin Shuffle's button now stands. When that place is
-  taken, it goes where it was.
-- **Packed Packs 2.5.x:** profile descriptions are translated with it too (the module was limited to 2.4.x), and
-  profiles that Packed Packs 2.5 marks as archived are no longer offered on the Look page.
-
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never
@@ -93,3 +84,9 @@ published) also held the fixes for the packs' mods; those moved to Vanilla Fines
   Minecraft folder (`.minecraft`, found like One World Folder finds it). It runs once per instance and
   keeps a folder the player already chose.
 - **Flashback 0.50.0** (26.3): checked and accepted by the Flashback module (replay folder).
+- **Settings icon on the older title screens** (Accessibility next to Quit Game, as in the 26.1.2 and 1.21.11
+  packs): the icon stands above the Accessibility icon, beside the button over that row (in the packs: next to
+  Gallery), so it does not collide with Skin Shuffle's button. When that place is taken, it goes right of
+  Accessibility.
+- **Packed Packs 2.4.x and 2.5.x:** profile descriptions are translated; profiles that Packed Packs 2.5 marks as
+  archived are not offered on the Look page.
