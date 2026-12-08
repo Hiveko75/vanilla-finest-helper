@@ -36,7 +36,7 @@ jobs:
           chmod +x ./gradlew
           mkdir dist
           for mc in 26.4 26.3 26.2 26.1.2; do
-            ./gradlew clean build -Pmc=$mc --stacktrace
+            bash .github/mc-gradle.sh $mc clean build -Pmc=$mc --stacktrace
             cp build/libs/*+mc$mc.jar dist/
           done
           for mc in 1.21.11 1.21.1; do

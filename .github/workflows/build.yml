@@ -30,7 +30,7 @@ jobs:
           chmod +x ./gradlew
           case "${{ matrix.target }}" in
             1.21.*) ./gradlew -p mc${{ matrix.target }} build --stacktrace; dir=mc${{ matrix.target }}/build/libs ;;
-            *)      ./gradlew build -Pmc=${{ matrix.target }} --stacktrace; dir=build/libs ;;
+            *)      bash .github/mc-gradle.sh ${{ matrix.target }} build -Pmc=${{ matrix.target }} --stacktrace; dir=build/libs ;;
           esac
           mkdir -p dist
           cp $dir/*+mc${{ matrix.target }}.jar dist/
