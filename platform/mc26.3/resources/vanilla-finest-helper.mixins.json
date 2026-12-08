@@ -4,6 +4,7 @@
   "plugin": "io.github.hiveko.vanillafinest.helper.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "datapacks.RetiredDatapacksMixin",
     "folders.FlashbackMixin",
     "guiscale.GuiScaleMixin",
     "packedpacks.PackedPacksProfileTooltipMixin",

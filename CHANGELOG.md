@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Data packs of other pack versions (all versions, new):** a world made with another version of the modpack opens
+  even when it holds a data pack that only that version has and that does not load here (a 26.1.2 Adventure++ world
+  in 26.3 failed with "DnT Stronghold Overhaul LITE"). The files listed in
+  `config/vanilla-finest-helper/retired-datapacks.txt` are moved out of the world's `datapacks` folder into
+  `datapacks-moved-by-vanilla-finest` before the world loads.
+
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never

@@ -76,6 +76,17 @@ The fixes for the packs' mods are a separate mod,
 [Vanilla Finest Fixes](https://github.com/Hiveko75/vanilla-finest-fixes), which is bound to the mod
 versions each pack ships.
 
+## Data packs of other pack versions (all versions)
+
+The worlds are shared between the versions of the modpack. Simple Datapacks copies this version's data packs into
+a world and replaces the files of the same name, but a data pack that only another version has stays in the world.
+If it does not load with this Minecraft version, the world cannot be opened ("Failed to load registries"), for
+example a 26.1.2 world with "DnT Stronghold Overhaul LITE" in 26.3, which has the full "DnT Stronghold Overhaul".
+Right before the game lists a world's data packs, the files named in
+`config/vanilla-finest-helper/retired-datapacks.txt` (one per line, from the modpack) are moved from the world's
+`datapacks` folder into `datapacks-moved-by-vanilla-finest` in the world folder; nothing is deleted. The log says
+which file was moved. Without the list file nothing happens.
+
 ## Version check
 
 A folder is only handled when its mod is installed in a version the module was made for, listed per
