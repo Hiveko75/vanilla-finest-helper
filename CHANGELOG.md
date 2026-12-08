@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Folders: Axiom 6.2 is recognised, so its blueprint folder shows up again on the setup screen (with Axiom 6.2.0
+  the row was missing, the module only knew 6.1). The setting it writes is unchanged in 6.2.0.
+
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never
