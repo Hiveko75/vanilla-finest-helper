@@ -1,10 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Folders: Axiom 6.2 is recognised, so its blueprint folder shows up again on the setup screen (with Axiom 6.2.0
-  the row was missing, the module only knew 6.1). The setting it writes is unchanged in 6.2.0.
-
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never
@@ -93,6 +88,8 @@ published) also held the fixes for the packs' mods; those moved to Vanilla Fines
   Minecraft folder (`.minecraft`, found like One World Folder finds it). It runs once per instance and
   keeps a folder the player already chose.
 - **Flashback 0.50.0** (26.3): checked and accepted by the Flashback module (replay folder).
+- **Axiom 6.2:** recognised by the Folders module, so its blueprint folder shows up on the setup screen (the
+  setting it writes is unchanged in 6.2.0).
 - **Settings icon on the older title screens** (Accessibility next to Quit Game, as in the 26.1.2 and 1.21.11
   packs): the icon stands above the Accessibility icon, beside the button over that row (in the packs: next to
   Gallery), so it does not collide with Skin Shuffle's button. When that place is taken, it goes right of
