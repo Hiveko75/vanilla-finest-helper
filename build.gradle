@@ -15,13 +15,15 @@ base {
 
 // Shared 26.x sources. When platform/mc<version>/mc26-renames.txt exists (26.4), they are copied through its
 // replacements first ("old => new" per line), like the 1.21.x projects do with their own list.
-def mc26Dir = file('platform/mc26/java')
+def mc26Shared = file('platform/mc26/java')
+def mc26Dir = mc26Shared
 def renamesFile = file("platform/mc${mc}/mc26-renames.txt")
 if (renamesFile.exists()) {
     def rules = renamesFile.readLines('UTF-8').findAll { it.trim() && !it.trim().startsWith('#') }.collect { it.split(' => ', 2) }
     def generated = layout.buildDirectory.dir("generated/mc26-for-${mc}").get().asFile
     def mc26Sources = tasks.register('mc26Sources', Copy) {
-        from(mc26Dir)
+        // mc26Shared, not mc26Dir: the task is set up lazily, after mc26Dir points at the copy
+        from(mc26Shared)
         into(generated)
         filteringCharset = 'UTF-8'
         inputs.file(renamesFile)
