@@ -1,13 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **Data packs of other pack versions (all versions, new):** a world made with another version of the modpack opens
-  even when it holds a data pack that only that version has and that does not load here (a 26.1.2 Adventure++ world
-  in 26.3 failed with "DnT Stronghold Overhaul LITE"). The files listed in
-  `config/vanilla-finest-helper/retired-datapacks.txt` are moved out of the world's `datapacks` folder into
-  `datapacks-moved-by-vanilla-finest` before the world loads.
-
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never
@@ -98,6 +90,10 @@ published) also held the fixes for the packs' mods; those moved to Vanilla Fines
 - **Flashback 0.50.0** (26.3): checked and accepted by the Flashback module (replay folder).
 - **Axiom 6.2:** recognised by the Folders module, so its blueprint folder shows up on the setup screen (the
   setting it writes is unchanged in 6.2.0).
+- **Data packs of other pack versions (all versions):** a world made with another version of the modpack opens even
+  when it holds a data pack that only that version has and that does not load here. The files listed in
+  `config/vanilla-finest-helper/retired-datapacks.txt` are moved out of the world's `datapacks` folder into
+  `datapacks-moved-by-vanilla-finest` before the world loads.
 - **Settings icon on the older title screens** (Accessibility next to Quit Game, as in the 26.1.2 and 1.21.11
   packs): the icon stands above the Accessibility icon, beside the button over that row (in the packs: next to
   Gallery), so it does not collide with Skin Shuffle's button. When that place is taken, it goes right of
