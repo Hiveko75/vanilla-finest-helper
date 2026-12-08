@@ -198,7 +198,7 @@ public class SetupScreen extends Screen {
             return;
         }
         for (AbstractWidget w : content) {
-            w.visible = w.getY() >= cy - 1 && w.getBottom() <= cy + ch + 1;
+            Compat.setVisible(w, w.getY() >= cy - 1 && w.getBottom() <= cy + ch + 1);
         }
     }
 

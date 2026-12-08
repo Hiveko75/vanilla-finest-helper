@@ -13,8 +13,26 @@ base {
     archivesName = project.archives_base_name
 }
 
+// Shared 26.x sources. When platform/mc<version>/mc26-renames.txt exists (26.4), they are copied through its
+// replacements first ("old => new" per line), like the 1.21.x projects do with their own list.
+def mc26Dir = file('platform/mc26/java')
+def renamesFile = file("platform/mc${mc}/mc26-renames.txt")
+if (renamesFile.exists()) {
+    def rules = renamesFile.readLines('UTF-8').findAll { it.trim() && !it.trim().startsWith('#') }.collect { it.split(' => ', 2) }
+    def generated = layout.buildDirectory.dir("generated/mc26-for-${mc}").get().asFile
+    def mc26Sources = tasks.register('mc26Sources', Copy) {
+        from(mc26Dir)
+        into(generated)
+        filteringCharset = 'UTF-8'
+        inputs.file(renamesFile)
+        filter { String line -> rules.inject(line) { l, r -> l.replace(r[0], r[1]) } }
+    }
+    tasks.named('compileJava') { dependsOn mc26Sources }
+    mc26Dir = generated
+}
+
 sourceSets.main {
-    java.srcDirs += ['platform/mc26/java', "platform/mc${mc}/java"]
+    java.srcDirs += [mc26Dir, "platform/mc${mc}/java"]
     resources.srcDirs += ["platform/mc${mc}/resources"]
 }
 

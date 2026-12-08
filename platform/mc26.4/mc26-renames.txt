@@ -1,0 +1,8 @@
+# Lines of platform/mc26/java that 26.4 needs written differently. build.gradle copies platform/mc26/java
+# through these replacements (old => new, plain text, in this order) when this file exists.
+# 26.4: screens and widgets draw with only the GuiGraphicsExtractor; mouse position and partial tick come from it.
+public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) { => public void extractRenderState(GuiGraphicsExtractor g) { int mouseX = g.mouseX(), mouseY = g.mouseY(); float partialTick = g.partialTicks();
+super.extractRenderState(g, mouseX, mouseY, partialTick); => super.extractRenderState(g);
+# 26.4: the in-world separator ids are private in Screen; Compat has the same ids.
+Identifier headerSep = inWorld ? INWORLD_HEADER_SEPARATOR : HEADER_SEPARATOR; => Identifier headerSep = inWorld ? Compat.INWORLD_HEADER_SEPARATOR : HEADER_SEPARATOR;
+Identifier footerSep = inWorld ? INWORLD_FOOTER_SEPARATOR : FOOTER_SEPARATOR; => Identifier footerSep = inWorld ? Compat.INWORLD_FOOTER_SEPARATOR : FOOTER_SEPARATOR;

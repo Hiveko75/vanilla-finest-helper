@@ -39,7 +39,7 @@ final class IconRow {
      */
     static void stretch(List<AbstractWidget> widgets, List<AbstractWidget> row) {
         List<AbstractWidget> icons = new ArrayList<>();
-        for (AbstractWidget w : row) if (w.visible && widgets.contains(w)) icons.add(w);
+        for (AbstractWidget w : row) if (Compat.visible(w) && widgets.contains(w)) icons.add(w);
         if (icons.size() < 2) return;
         int rowY = icons.get(0).getY();
 
@@ -117,7 +117,7 @@ final class IconRow {
     private static AbstractWidget[] halfButtons(List<AbstractWidget> widgets, int rowY) {
         List<AbstractWidget> buttons = new ArrayList<>();
         for (AbstractWidget w : widgets) {
-            if (w.visible && w.getHeight() == ICON && w.getWidth() > 2 * ICON && w.getY() != rowY) buttons.add(w);
+            if (Compat.visible(w) && w.getHeight() == ICON && w.getWidth() > 2 * ICON && w.getY() != rowY) buttons.add(w);
         }
         buttons.sort(Comparator.comparingInt(AbstractWidget::getY).thenComparingInt(AbstractWidget::getX));
         AbstractWidget[] best = null;

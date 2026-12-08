@@ -186,14 +186,14 @@ public class SetupModule implements ClientModInitializer {
         if (menuRight == Integer.MIN_VALUE || anchor.getX() < menuRight) return null;
         AbstractWidget beside = null;
         for (AbstractWidget w : widgets) {
-            if (!w.visible || w.getHeight() != 20 || w.getWidth() <= 20) continue;
+            if (!Compat.visible(w) || w.getHeight() != 20 || w.getWidth() <= 20) continue;
             if (w.getY() >= anchor.getY() || Math.abs(w.getRight() - menuRight) > 1) continue;
             if (beside == null || w.getY() > beside.getY()) beside = w;
         }
         if (beside == null) return null;
         int x = anchor.getX(), y = beside.getY();
         for (AbstractWidget w : widgets) {
-            if (!w.visible) continue;
+            if (!Compat.visible(w)) continue;
             if (w.getX() < x + 20 && w.getRight() > x && w.getY() < y + 20 && w.getY() + w.getHeight() > y) return null;
         }
         return new int[] {x, y};

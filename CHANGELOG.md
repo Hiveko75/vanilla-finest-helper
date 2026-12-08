@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Minecraft 26.4:** new jar `vanilla-finest-helper-*+mc26.4.jar` with everything of the 26.3 jar. What 26.4
+  changed: screens draw with the `GuiGraphicsExtractor` only (the mouse position comes from it), the GUI draw calls
+  take a `GuiPipeline`, a widget's `visible` field is protected (`isVisible()` / `setVisible()`), the in-world
+  separators are private, and `DynamicTexture` is gone (the Look page pictures are uploaded the way the game's own
+  server icons are). The shared code reads and sets visibility through `Compat` now, on every version.
+
 ## 1.0.0
 
 First version as the players' side of the Vanilla Finest modpacks. The earlier helper builds (never

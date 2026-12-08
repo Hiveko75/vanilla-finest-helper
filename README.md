@@ -96,6 +96,7 @@ the log says why (`Flashback replays module off: made for Flashback 0.43.6, foun
 
 | Minecraft | Flashback | Axiom |
 |---|---|---|
+| 26.4 | 0.43.6 | 6.1.x |
 | 26.3 | 0.43.6 | 6.1.x |
 | 26.2 | 0.43.6 | 6.1.x |
 | 26.1.2 | 0.43.3 | 6.1.x |
@@ -161,6 +162,7 @@ Two more folders the helper sets:
 
 | File | Minecraft |
 |---|---|
+| `vanilla-finest-helper-*+mc26.4.jar` | 26.4 |
 | `vanilla-finest-helper-*+mc26.3.jar` | 26.3 |
 | `vanilla-finest-helper-*+mc26.2.jar` | 26.2 |
 | `vanilla-finest-helper-*+mc26.1.2.jar` | 26.1.2 |
@@ -177,18 +179,20 @@ GitHub Actions: *Build* builds every jar; *Release* builds them and publishes a 
 version's `CHANGELOG.md` section as notes. Locally (Java 25 and 21):
 
 ```
-./gradlew build -Pmc=26.3        # or 26.2, 26.1.2 -> build/libs
+./gradlew build -Pmc=26.3        # or 26.4, 26.2, 26.1.2 -> build/libs
 ./gradlew -p mc1.21.11 build     # -> mc1.21.11/build/libs
 ./gradlew -p mc1.21.1 build      # -> mc1.21.1/build/libs
 ```
 
 The setup screen and the GUI scale module are written once, for 26.x, in `platform/mc26/java` (used by
-the 26.3, 26.2 and 26.1.2 builds). What differs by version is in `platform/mc<version>/java/.../setup/Compat.java`:
-the folder picker (SDL3 on 26.3, LWJGL's tinyfd on GLFW versions), the key values malilib keeps, showing a
+the 26.4, 26.3, 26.2 and 26.1.2 builds). What differs by version is in `platform/mc<version>/java/.../setup/Compat.java`:
+the folder picker (SDL3 on 26.3 and 26.4, LWJGL's tinyfd on GLFW versions), the key values malilib keeps, showing a
 screen (`Minecraft.gui` from 26.2), the graphics API (OpenGL or Vulkan from 26.2, OpenGL before), drawing
 calls, tooltips, links and the icon button. The 1.21.11 and 1.21.1 builds copy `platform/mc26/java` with a
 short list of renames (`GuiGraphicsExtractor` → `GuiGraphics`, `extractRenderState` → `render`,
-`Identifier` → `ResourceLocation` on 1.21.1, the mouse methods on 1.21.1; see their `build.gradle`).
+`Identifier` → `ResourceLocation` on 1.21.1, the mouse methods on 1.21.1; see their `build.gradle`). The 26.4 build copies it the same way through
+`platform/mc26.4/mc26-renames.txt`: screens draw with only the `GuiGraphicsExtractor` there (mouse position and
+partial tick come from it), and the in-world separator ids are taken from `Compat`.
 
 Client-side only. Settings are in `config/vanilla-finest-helper.properties`.
 

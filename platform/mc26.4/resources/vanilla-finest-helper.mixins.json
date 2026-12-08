@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "package": "io.github.hiveko.vanillafinest.helper.mixin",
+  "plugin": "io.github.hiveko.vanillafinest.helper.MixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "datapacks.RetiredDatapacksMixin",
+    "folders.FlashbackMixin",
+    "guiscale.GuiScaleMixin",
+    "packedpacks.PackedPacksProfileTooltipMixin",
+    "shaderfolder.ShaderFolderDescriptionMixin",
+    "shaderfolder.ShaderFolderTooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

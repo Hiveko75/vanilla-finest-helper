@@ -186,4 +186,15 @@ final class Compat {
         b.setTooltip(Tooltip.create(text));
         return b;
     }
+
+    // ---------------------------------------------------------------- widgets
+
+    /** Whether a widget is shown (a public field up to 26.3, behind isVisible() from 26.4 on). */
+    static boolean visible(AbstractWidget w) {
+        return w.visible;
+    }
+
+    static void setVisible(AbstractWidget w, boolean visible) {
+        w.visible = visible;
+    }
 }

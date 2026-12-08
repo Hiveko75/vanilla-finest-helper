@@ -179,4 +179,15 @@ final class Compat {
     static AbstractWidget iconButton(Component text, Button.OnPress press, Identifier icon) {
         return SpriteIconButton.builder(text, press, true).size(20, 20).sprite(icon, 15, 15).withTootip().build();
     }
+
+    // ---------------------------------------------------------------- widgets
+
+    /** Whether a widget is shown (a public field up to 26.3, behind isVisible() from 26.4 on). */
+    static boolean visible(AbstractWidget w) {
+        return w.visible;
+    }
+
+    static void setVisible(AbstractWidget w, boolean visible) {
+        w.visible = visible;
+    }
 }
