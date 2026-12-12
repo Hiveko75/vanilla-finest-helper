@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 - **Screenshot folder without Screenshot Gallery (all versions):** the setup screen's Screenshots row also works
   when Screenshot Gallery is not installed. The folder is kept in the helper's own settings (`folder.screenshots`)
