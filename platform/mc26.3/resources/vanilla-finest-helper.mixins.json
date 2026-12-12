@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "datapacks.RetiredDatapacksMixin",
+    "folders.EssentialScreenshotFolderMixin",
     "folders.FlashbackMixin",
+    "folders.ScreenshotFolderMixin",
     "guiscale.GuiScaleMixin",
     "packedpacks.PackedPacksProfileTooltipMixin",
     "shaderfolder.ShaderFolderDescriptionMixin",

@@ -30,12 +30,18 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings sets the replay folder itself
         }
+        if (("minecraft.screenshots".equals(key) || "essential".equals(key))
+                && FabricLoader.getInstance().isModLoaded("screenshotgallery")) {
+            return false; // Screenshot Gallery sets the screenshot folder itself
+        }
         return key == null || ModuleCheck.matches(key);
     }
 
     /** The {@link ModuleCheck} key a mixin belongs to, or null for mixins that always apply. */
     static String moduleKey(String mixinClassName) {
         if (mixinClassName.endsWith(".mixin.folders.FlashbackMixin")) return "flashback";
+        if (mixinClassName.endsWith(".mixin.folders.ScreenshotFolderMixin")) return "minecraft.screenshots";
+        if (mixinClassName.endsWith(".mixin.folders.EssentialScreenshotFolderMixin")) return "essential";
         if (mixinClassName.endsWith(".mixin.shaderfolder.ShaderFolderTooltipMixin")) return "iris_shader_folder";
         if (mixinClassName.endsWith(".mixin.shaderfolder.ShaderFolderDescriptionMixin")) return "iris_shader_folder";
         if (mixinClassName.endsWith(".mixin.packedpacks.PackedPacksProfileTooltipMixin")) return "packed_packs";

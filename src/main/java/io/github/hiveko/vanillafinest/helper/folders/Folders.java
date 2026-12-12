@@ -32,6 +32,11 @@ import org.slf4j.LoggerFactory;
  *       "blueprint" part of config/axiom/axiom.json, read once at start-up; the folder must exist), so the
  *       helper only writes that setting. Axiom's main class is loaded by its own mixin plugin before other
  *       mods' mixins are prepared, so it cannot be changed with a mixin (1.1.0 crashed trying).</li>
+ *   <li>{@link #SCREENSHOTS}: where screenshots are saved, and the folder Essential's Screenshot Manager
+ *       shows, when Screenshot Gallery is not installed (the Essential edition; with Screenshot Gallery its
+ *       own setting is used). The game and Essential have no setting for it, so the helper redirects both
+ *       (ScreenshotFolderMixin, EssentialScreenshotFolderMixin; 26.3 only, module key
+ *       {@code minecraft.screenshots}, Essential's part also {@code essential}).</li>
  * </ul>
  * An empty value means the mod's own folder in the instance; any other value is used as the folder.
  * The Home folders module sets them to the shared Minecraft folder once.
@@ -41,7 +46,8 @@ public final class Folders {
 
     public enum Folder {
         FLASHBACK("folder.flashback.replays", "flashback", "Flashback replays", "flashback/replays"),
-        AXIOM("folder.axiom.blueprints", "axiom", "Axiom blueprints", "axiom/blueprints");
+        AXIOM("folder.axiom.blueprints", "axiom", "Axiom blueprints", "axiom/blueprints"),
+        SCREENSHOTS("folder.screenshots", "minecraft.screenshots", "Screenshots", "screenshots");
 
         public final String key;
         public final String module;
@@ -58,6 +64,7 @@ public final class Folders {
         /** True when the helper redirects this folder in this game (mod installed, version checked). */
         public boolean active() {
             if (!ModuleCheck.inThisVersion(module) || !ModuleCheck.matches(module)) return false;
+            if (this == SCREENSHOTS) return !FabricLoader.getInstance().isModLoaded("screenshotgallery");
             return this != FLASHBACK || !FabricLoader.getInstance().isModLoaded("flashback-settings");
         }
 
@@ -73,6 +80,7 @@ public final class Folders {
 
     public static final Folder FLASHBACK = Folder.FLASHBACK;
     public static final Folder AXIOM = Folder.AXIOM;
+    public static final Folder SCREENSHOTS = Folder.SCREENSHOTS;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private Folders() {}
@@ -191,7 +199,7 @@ public final class Folders {
         }
     }
 
-    /** Flashback: the folder to use instead of its own, created if needed; null for its own folder. */
+    /** Flashback and screenshots: the folder to use instead of the own one, created if needed; null for the own one. */
     public static Path override(Folder folder) {
         String text = value(folder);
         if (text.isEmpty()) return null;

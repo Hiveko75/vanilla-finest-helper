@@ -29,7 +29,8 @@ import org.slf4j.LoggerFactory;
  * kept. The mods' own settings are the truth: they are read fresh every time, and only the rows the player
  * changed are written back, into each mod's own setting (in memory when the mod is running, and its file):
  * <ul>
- *   <li>Screenshot Gallery 2.x: {@code customScreenshotDir};</li>
+ *   <li>Screenshot Gallery 2.x: {@code customScreenshotDir}; without it (Essential edition) the helper's own
+ *       screenshot setting, used for the game's screenshots and Essential's Screenshot Manager;</li>
  *   <li>Litematica: {@code customSchematicBaseDirectory} (+ its on/off switch);</li>
  *   <li>Flashback: Flashback Settings' {@code replayFolder}, or the helper's own setting without it;</li>
  *   <li>Axiom: {@code blueprint.customPath} (Axiom reads it at start-up).</li>
@@ -72,9 +73,11 @@ final class FolderSetup {
     static boolean available(Row row) {
         FabricLoader loader = FabricLoader.getInstance();
         return switch (row) {
-            case SCREENSHOTS -> loader.getModContainer("screenshotgallery")
-                    .map(m -> m.getMetadata().getVersion().getFriendlyString())
-                    .map(v -> !v.isEmpty() && Character.isDigit(v.charAt(0)) && v.charAt(0) >= '2').orElse(false);
+            case SCREENSHOTS -> loader.isModLoaded("screenshotgallery")
+                    ? loader.getModContainer("screenshotgallery")
+                            .map(m -> m.getMetadata().getVersion().getFriendlyString())
+                            .map(v -> !v.isEmpty() && Character.isDigit(v.charAt(0)) && v.charAt(0) >= '2').orElse(false)
+                    : Folders.SCREENSHOTS.active();
             case SCHEMATICS -> loader.isModLoaded("litematica");
             case REPLAYS -> loader.isModLoaded("flashback")
                     && (loader.isModLoaded("flashback-settings") || Folders.FLASHBACK.active());
@@ -82,8 +85,12 @@ final class FolderSetup {
         };
     }
 
-    /** Axiom only takes a new folder after a restart. */
+    /** Axiom, and Essential's Screenshot Manager (without Screenshot Gallery), only take a new folder after a restart. */
     static boolean needsRestart(Row row) {
+        if (row == Row.SCREENSHOTS) {
+            FabricLoader loader = FabricLoader.getInstance();
+            return !loader.isModLoaded("screenshotgallery") && loader.isModLoaded("essential");
+        }
         return row == Row.BLUEPRINTS;
     }
 
@@ -122,6 +129,7 @@ final class FolderSetup {
     }
 
     private static String readScreenshots() {
+        if (!FabricLoader.getInstance().isModLoaded("screenshotgallery")) return Folders.value(Folders.SCREENSHOTS);
         Object config = screenshotGalleryConfig();
         if (config != null) {
             try {
@@ -193,6 +201,10 @@ final class FolderSetup {
     }
 
     private static void writeScreenshots(String text) {
+        if (!FabricLoader.getInstance().isModLoaded("screenshotgallery")) {
+            Folders.set(Folders.SCREENSHOTS, text);
+            return;
+        }
         Object config = screenshotGalleryConfig();
         if (config != null) {
             try {

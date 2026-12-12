@@ -31,11 +31,15 @@ public class VanillaFinestHelper implements ClientModInitializer {
         FabricLoader loader = FabricLoader.getInstance();
         for (Folders.Folder folder : Folders.Folder.values()) {
             if (folder.module.equals("flashback") && loader.isModLoaded("flashback-settings")) continue;
+            if (folder == Folders.SCREENSHOTS && loader.isModLoaded("screenshotgallery")) continue;
             if (check(folder.title, folder.module)) {
                 String value = Folders.value(folder);
                 LOGGER.info("Folders module active: {} in {}", folder.title,
                         value.isEmpty() ? "the mod's own folder in this instance" : value);
             }
+        }
+        if (Folders.SCREENSHOTS.active()) {
+            check("Essential screenshot folder", "essential");
         }
     }
 
