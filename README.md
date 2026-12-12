@@ -140,7 +140,8 @@ More folders the helper sets:
 |---|---|---|---|
 | Flashback (without Flashback Settings) | where replays are saved and listed | Flashback has no setting, so the helper redirects `Flashback.getReplayFolder`; the folder is `folder.flashback.replays` in `config/vanilla-finest-helper.properties` | 0.43.6, 0.43.3, 0.39.10 |
 | Axiom | blueprint folder | Axiom's own setting: `customPath` in the `blueprint` part of `config/axiom/axiom.json` (Axiom reads it once at start-up; the folder must exist, the helper creates it) | 6.1.x |
-| Minecraft and Essential (without Screenshot Gallery) | where screenshots are saved, and the folder Essential's Screenshot Manager shows | neither has a setting, so the helper redirects both: the game's save step in `Screenshot.grab` and Essential's `HelpersKt.getScreenshotFolder`; the folder is `folder.screenshots` in `config/vanilla-finest-helper.properties` | 26.3 only; Essential 1.5.x |
+| Minecraft (without Screenshot Gallery) | where screenshots are saved | the game has no setting, so the helper redirects its save step (`Screenshot.grab`: `lambda$grab$2` on 26.4, 26.3, 26.2, 1.21.11, `lambda$grab$0` on 26.1.2, `_grab` on 1.21.1); the folder is `folder.screenshots` in `config/vanilla-finest-helper.properties` | all versions |
+| Essential (without Screenshot Gallery) | the folder Essential's Screenshot Manager shows | Essential has no setting either; the helper redirects `HelpersKt.getScreenshotFolder` to the same folder | 26.3; Essential 1.5.x |
 
 - Empty means the mod's own folder in the instance (`flashback/replays`, `config/axiom/blueprints`); any
   other value is the folder to use (a full path).
@@ -151,10 +152,10 @@ More folders the helper sets:
   Menu's Configure button for the helper will open that same setup screen. Until then the folders are
   set in the files above; Axiom's own settings screen shows and changes the same Axiom setting.
 - Flashback reads the setting each time (a change counts at once); Axiom only at start-up.
-- Screenshots (Essential edition): new screenshots go to the new folder at once; Essential's Screenshot Manager
-  picks up the folder when the game starts, so it shows the new folder after a restart (the setup screen says so).
-  With Screenshot Gallery installed (Vanilla and Creative editions) its own setting is used and neither hook is
-  applied. Essential is closed source; if its method is not found, the hook is skipped and Essential keeps its
+- Screenshots without Screenshot Gallery: new screenshots go to the new folder at once. With Essential (26.3),
+  its Screenshot Manager picks up the folder when the game starts, so it shows the new folder after a restart (the
+  setup screen says so). With Screenshot Gallery 2.x installed its own setting is used and neither hook is applied;
+  with Screenshot Gallery 1.x (1.21.1 pack) the row stays hidden, since its gallery would not show another folder. Essential is closed source; if its method is not found, the hook is skipped and Essential keeps its
   own folder.
 - When Flashback Settings is installed (26.3, 26.2), its own setting decides the replay folder and the
   helper's Flashback hook is not applied.

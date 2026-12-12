@@ -6,6 +6,7 @@
   "client": [
     "datapacks.RetiredDatapacksMixin",
     "folders.FlashbackMixin",
+    "folders.ScreenshotFolderMixin",
     "guiscale.GuiScaleMixin",
     "packedpacks.PackedPacksProfileTooltipMixin",
     "shaderfolder.ShaderFolderDescriptionMixin",

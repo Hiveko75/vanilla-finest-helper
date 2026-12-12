@@ -35,8 +35,8 @@ import org.slf4j.LoggerFactory;
  *   <li>{@link #SCREENSHOTS}: where screenshots are saved, and the folder Essential's Screenshot Manager
  *       shows, when Screenshot Gallery is not installed (the Essential edition; with Screenshot Gallery its
  *       own setting is used). The game and Essential have no setting for it, so the helper redirects both
- *       (ScreenshotFolderMixin, EssentialScreenshotFolderMixin; 26.3 only, module key
- *       {@code minecraft.screenshots}, Essential's part also {@code essential}).</li>
+ *       (ScreenshotFolderMixin in every version, module key {@code minecraft.screenshots};
+ *       EssentialScreenshotFolderMixin on 26.3, module key {@code essential}).</li>
  * </ul>
  * An empty value means the mod's own folder in the instance; any other value is used as the folder.
  * The Home folders module sets them to the shared Minecraft folder once.
