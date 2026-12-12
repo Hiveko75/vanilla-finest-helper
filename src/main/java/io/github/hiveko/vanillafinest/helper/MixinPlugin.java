@@ -34,6 +34,11 @@ public class MixinPlugin implements IMixinConfigPlugin {
                 && FabricLoader.getInstance().isModLoaded("screenshotgallery")) {
             return false; // Screenshot Gallery sets the screenshot folder itself
         }
+        if ("essential".equals(key) && FabricLoader.getInstance().isModLoaded("essential-container")) {
+            // Essential's loader adds the mod "essential" in a preLaunch entrypoint, after Mixin has asked this
+            // plugin; at this point only its container mod can be seen. The mixin is @Pseudo and require = 0.
+            return true;
+        }
         return key == null || ModuleCheck.matches(key);
     }
 

@@ -6,6 +6,8 @@
   when Screenshot Gallery is not installed. The folder is kept in the helper's own settings (`folder.screenshots`)
   and the game saves new screenshots there. On 26.3 Essential's Screenshot Manager also shows that folder (after a
   restart; Essential edition). The Home folders module sets it to the shared Minecraft folder like the others.
+  The Essential part now really switches on: Essential's loader adds the mod "essential" only after the mixin
+  check had run, so the hook was skipped; Essential's container mod is checked instead.
 - **Minecraft 26.4:** new jar `vanilla-finest-helper-*+mc26.4.jar` with everything of the 26.3 jar. What 26.4
   changed: screens draw with the `GuiGraphicsExtractor` only (the mouse position comes from it), the GUI draw calls
   take a `GuiPipeline`, a widget's `visible` field is protected (`isVisible()` / `setVisible()`), the in-world
